@@ -690,6 +690,161 @@ function percentileMap(items, getValue, higherBetter) {
   return map
 }
 
+function historicalPercentile(values, current, minSamples = 120) {
+  const samples = values.filter((value) => Number.isFinite(value) && value > 0)
+  if (!Number.isFinite(current) || current <= 0 || samples.length < minSamples) return null
+  let below = 0
+  for (const value of samples) if (value <= current) below += 1
+  return round((below / samples.length) * 100, 1)
+}
+
+async function fetchValuationHistory(code) {
+  const filter = `(SECURITY_CODE%3D%22${code}%22)`
+  const url = `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_VALUEANALYSIS_DET&columns=TRADE_DATE,PE_TTM,PB_MRQ&filter=${filter}&pageNumber=1&pageSize=1250&sortColumns=TRADE_DATE&sortTypes=-1`
+  const json = await fetchJson(url, { ...EASTMONEY_HEADERS, Referer: 'https://emweb.securities.eastmoney.com/' })
+  const rows = json && json.result && json.result.data
+  if (!Array.isArray(rows) || rows.length === 0) return null
+  const latest = rows[0] || {}
+  const peTtm = toNumber(latest.PE_TTM)
+  const pbMrq = toNumber(latest.PB_MRQ)
+  const peValues = rows.map((row) => toNumber(row.PE_TTM))
+  const pbValues = rows.map((row) => toNumber(row.PB_MRQ))
+  return {
+    date: String(latest.TRADE_DATE || '').slice(0, 10) || null,
+    samples: rows.length,
+    peTtm,
+    pbMrq,
+    pePct5y: historicalPercentile(peValues, peTtm),
+    pbPct5y: historicalPercentile(pbValues, pbMrq),
+  }
+}
+
+function computeQualityTrigger({ quote, bars, dataDate, config }) {
+  const price = quote && quote.price
+  if (!Number.isFinite(price)) return { status: 'noquote', dataDate: dataDate || null }
+  const prior = (bars || []).filter((bar) => bar.date < dataDate).slice(-60)
+  if (prior.length < 60) {
+    return { status: 'insufficient', dataDate: dataDate || null, price: round(price, 2) }
+  }
+  const recent20 = prior.slice(-20)
+  const ma20 = average(recent20.map((bar) => bar.close))
+  const ma60 = average(prior.map((bar) => bar.close))
+  const high20 = Math.max(...recent20.map((bar) => bar.high).filter(Number.isFinite))
+  const avgVolume20 = average(recent20.map((bar) => bar.volume))
+  const momentum60 =
+    Number.isFinite(quote.momentum60)
+      ? quote.momentum60
+      : Number.isFinite(prior[0] && prior[0].close) && prior[0].close > 0
+        ? (price / prior[0].close - 1) * 100
+        : null
+  const band = Math.abs(Number(config.signals.pullbackBandPct)) / 100
+  const distanceMa20Pct = (price / ma20 - 1) * 100
+  const distanceMa60Pct = (price / ma60 - 1) * 100
+  const trendPass = price > ma60 && ma20 > ma60
+  const momentumPass = Number.isFinite(momentum60) && momentum60 > Number(config.signals.minMomentum60Pct)
+  const dayOpenOk = !config.signals.requireDayOpen || !Number.isFinite(quote.open) || price >= quote.open
+  const pullback =
+    trendPass && momentumPass && price >= ma20 * (1 - band) && price <= ma20 * (1 + band) && dayOpenOk
+  const todayBar = (bars || []).find((bar) => bar.date === dataDate) || null
+  const todayVolume = todayBar && Number.isFinite(todayBar.volume) ? todayBar.volume : quote.volume
+  const volumeMultiple =
+    Number.isFinite(todayVolume) && Number.isFinite(avgVolume20) && avgVolume20 > 0
+      ? todayVolume / avgVolume20
+      : null
+  const breakout =
+    trendPass &&
+    momentumPass &&
+    price > high20 &&
+    volumeMultiple !== null &&
+    volumeMultiple >= Number(config.signals.breakoutVolumeMultiple)
+  let status = 'waiting'
+  if (pullback || breakout) status = 'triggered'
+  else if (!trendPass) status = 'trend'
+  else if (!momentumPass) status = 'momentum'
+  return {
+    status,
+    dataDate: dataDate || null,
+    price: round(price, 2),
+    ma20: round(ma20, 2),
+    ma60: round(ma60, 2),
+    high20: round(high20, 2),
+    avgVolume20: round(avgVolume20, 0),
+    volumeMultiple: volumeMultiple === null ? null : round(volumeMultiple, 2),
+    distanceMa20Pct: round(distanceMa20Pct, 2),
+    distanceMa60Pct: round(distanceMa60Pct, 2),
+    momentum60: Number.isFinite(momentum60) ? round(momentum60, 2) : null,
+    trendPass,
+    momentumPass,
+    pullbackPass: pullback,
+    breakoutPass: breakout,
+    pullbackLow: round(ma20 * (1 - band), 2),
+    pullbackHigh: round(ma20 * (1 + band), 2),
+    bandPct: Number(config.signals.pullbackBandPct),
+    breakoutVolumeThreshold: Number(config.signals.breakoutVolumeMultiple),
+  }
+}
+
+function computeQualityHints(pick) {
+  const hints = []
+  const valuation = pick.valuation5y
+  if (valuation && Number.isFinite(valuation.pePct5y) && Number.isFinite(valuation.pbPct5y)) {
+    if (valuation.pePct5y <= 30 && valuation.pbPct5y <= 30) hints.push('valuationLow')
+    else if (valuation.pePct5y >= 70 && valuation.pbPct5y >= 70) hints.push('valuationHigh')
+  }
+  if (Number.isFinite(pick.change60Pct) && pick.change60Pct >= 30) hints.push('rise60')
+  if (Number.isFinite(pick.fromHigh250Pct) && pick.fromHigh250Pct > -5) hints.push('nearHigh')
+  if (pick.trigger && Number.isFinite(pick.trigger.distanceMa20Pct) && pick.trigger.distanceMa20Pct >= 10) {
+    hints.push('extendedMa20')
+  }
+  return hints
+}
+
+function applyFocusTransition(previous, next) {
+  const tradeDate = next.tradeDate
+  const sameDay = Boolean(previous && previous.tradeDate === tradeDate)
+  const base =
+    sameDay && previous.dayBase && Array.isArray(previous.dayBase.picks)
+      ? previous.dayBase
+      : {
+          tradeDate: previous && previous.tradeDate ? previous.tradeDate : tradeDate,
+          picks: (previous && Array.isArray(previous.picks) ? previous.picks : []).map((pick) => ({
+            code: pick.code,
+            name: pick.name,
+            rank: pick.rank ?? null,
+            addedDate: pick.addedDate || null,
+          })),
+        }
+  const baseByCode = new Map(base.picks.map((pick) => [pick.code, pick]))
+  const previousByCode = new Map(
+    (previous && Array.isArray(previous.picks) ? previous.picks : []).map((pick) => [pick.code, pick]),
+  )
+  const picks = next.picks.map((pick) => {
+    const before = previousByCode.get(pick.code)
+    const basePick = baseByCode.get(pick.code)
+    const addedDate =
+      (before && before.addedDate) ||
+      (basePick && basePick.addedDate) ||
+      (basePick ? base.tradeDate : tradeDate)
+    return { ...pick, addedDate, isNew: !basePick }
+  })
+  const nextCodes = new Set(picks.map((pick) => pick.code))
+  const removed = base.picks
+    .filter((pick) => !nextCodes.has(pick.code))
+    .map((pick) => ({
+      code: pick.code,
+      name: pick.name || pick.code,
+      rank: pick.rank ?? null,
+      removedDate: tradeDate,
+    }))
+  return {
+    ...next,
+    picks,
+    removed,
+    changeBaseDate: base.tradeDate,
+    dayBase: base,
+  }
+}
+
 async function computeDailyFocus(config) {
   const params = new URLSearchParams({
     sty: SCREEN_FIELDS.join(','),
@@ -741,6 +896,7 @@ async function computeDailyFocus(config) {
         changePct: quote && quote.changePct !== null ? quote.changePct : null,
         momentum60: quote ? quote.momentum60 : null,
         quoteTime: quote ? quote.quoteTime : null,
+        quoteDate: quote ? quote.quoteDate : null,
       }
     })
     .filter((item) => item.price !== null && item.price > 0)
@@ -803,6 +959,8 @@ async function computeDailyFocus(config) {
         profitGrowth: stock.profitGrowth,
         marketCap: stock.marketCap,
         momentum60: stock.momentum60,
+        quoteTime: stock.quoteTime,
+        quoteDate: stock.quoteDate,
         tradeDate: stock.tradeDate,
         quality: Number.isFinite(quality) ? round(quality, 1) : null,
         growth: Number.isFinite(growth) ? round(growth, 1) : null,
@@ -831,12 +989,71 @@ async function computeDailyFocus(config) {
     Number(config.quality && config.quality.marketSwitchMa) || 60,
   )
 
+  const picks = scored.slice(0, top).map((stock, index) => ({ ...stock, rank: index + 1 }))
+  const extras = await mapLimit(picks, 5, async (pick) => {
+    const quote = quotes[pick.code]
+    const dataDate = (quote && quote.quoteDate) || pick.tradeDate
+    let bars = []
+    try {
+      bars = await fetchDailyBars(pick.code)
+    } catch (error) {
+      bars = []
+    }
+    let historyBars = []
+    try {
+      historyBars = await fetchQfqDailyBars(pick.code, 300)
+    } catch (error) {
+      historyBars = []
+    }
+    let valuation5y = null
+    try {
+      valuation5y = await fetchValuationHistory(pick.code)
+    } catch (error) {
+      valuation5y = null
+    }
+    const trigger = computeQualityTrigger({ quote, bars, dataDate, config })
+    const recent = historyBars
+      .filter((bar) => Number.isFinite(bar.high) && Number.isFinite(bar.close))
+      .slice(-250)
+    let fromHigh250Pct = null
+    if (recent.length >= 60) {
+      const high = Math.max(...recent.map((bar) => bar.high))
+      const last = recent[recent.length - 1].close
+      if (high > 0) fromHigh250Pct = round((last / high - 1) * 100, 2)
+    }
+    const change60Pct = Number.isFinite(pick.momentum60)
+      ? round(pick.momentum60, 2)
+      : Number.isFinite(trigger.momentum60)
+        ? trigger.momentum60
+        : null
+    return { code: pick.code, dataDate, trigger, fromHigh250Pct, change60Pct, valuation5y }
+  })
+  const extraByCode = new Map(extras.map((item) => [item.code, item]))
+  const enrichedPicks = picks.map((pick) => {
+    const extra = extraByCode.get(pick.code)
+    if (!extra) return pick
+    const merged = { ...pick, ...extra }
+    merged.hints = computeQualityHints(merged)
+    return merged
+  })
+  let marketDropPause = false
+  let marketChangePct = null
+  try {
+    const marketQuote = await fetchIndexQuote('sh000300')
+    marketChangePct = marketQuote && Number.isFinite(marketQuote.changePct) ? marketQuote.changePct : null
+    marketDropPause = marketChangePct !== null && marketChangePct <= Number(config.signals.marketDropPct)
+  } catch (error) {
+    marketDropPause = false
+  }
+
   return {
     tradeDate,
     computedAt: formatInZone(new Date(), 'Asia/Shanghai'),
     passingCount: eligible.length,
     marketSwitch,
-    picks: scored.slice(0, top).map((stock, index) => ({ ...stock, rank: index + 1 })),
+    marketDropPause,
+    marketChangePct,
+    picks: enrichedPicks,
   }
 }
 
@@ -2416,20 +2633,7 @@ async function runMonitor(config) {
   }
 
   if (focusChanged) {
-    state.focus = {
-      tradeDate: focus.tradeDate,
-      computedAt: focus.computedAt,
-      passingCount: focus.passingCount,
-      marketSwitch: focus.marketSwitch || null,
-      picks: focus.picks.map((pick) => ({
-        rank: pick.rank,
-        code: pick.code,
-        name: pick.name,
-        composite: pick.composite,
-        price: pick.price,
-        quoteTime: pick.tradeDate,
-      })),
-    }
+    state.focus = applyFocusTransition(state.focus, focus)
   }
 
   const alertDay = { ...(state.alerts[dataDate] || {}) }
@@ -3030,6 +3234,7 @@ if (isDirectRun) {
 }
 
 export {
+  applyFocusTransition,
   average,
   cleanText,
   computeAdxState,

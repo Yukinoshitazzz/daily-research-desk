@@ -307,6 +307,13 @@ body {
   text-overflow: ellipsis;
 }
 
+.row-sub.wrap {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.5;
+}
+
 .row-right {
   flex: none;
   text-align: right;
@@ -337,6 +344,13 @@ body {
   border: 1px solid rgba(90, 169, 255, 0.2);
   border-radius: 6px;
   padding: 0 5px;
+}
+
+.tag.new {
+  color: #ffd28a;
+  background: rgba(232, 180, 90, 0.1);
+  border-color: rgba(232, 180, 90, 0.3);
+  margin-left: 5px;
 }
 
 .signal {

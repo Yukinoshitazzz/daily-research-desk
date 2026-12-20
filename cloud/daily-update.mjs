@@ -15,7 +15,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { computeDailyFocus, readConfig } from './monitor.mjs'
+import { applyFocusTransition, computeDailyFocus, readConfig } from './monitor.mjs'
 
 const DIR = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(DIR, '..')
@@ -73,6 +73,50 @@ function normalizeMarketSwitch(raw) {
   }
 }
 
+function normalizeTrigger(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  return {
+    status: typeof raw.status === 'string' ? raw.status : null,
+    dataDate: typeof raw.dataDate === 'string' ? raw.dataDate : null,
+    price: toNumber(raw.price),
+    ma20: toNumber(raw.ma20),
+    ma60: toNumber(raw.ma60),
+    high20: toNumber(raw.high20),
+    avgVolume20: toNumber(raw.avgVolume20),
+    volumeMultiple: toNumber(raw.volumeMultiple),
+    distanceMa20Pct: toNumber(raw.distanceMa20Pct),
+    distanceMa60Pct: toNumber(raw.distanceMa60Pct),
+    momentum60: toNumber(raw.momentum60),
+    trendPass: raw.trendPass === true,
+    momentumPass: raw.momentumPass === true,
+    pullbackPass: raw.pullbackPass === true,
+    breakoutPass: raw.breakoutPass === true,
+    pullbackLow: toNumber(raw.pullbackLow),
+    pullbackHigh: toNumber(raw.pullbackHigh),
+    bandPct: toNumber(raw.bandPct),
+    breakoutVolumeThreshold: toNumber(raw.breakoutVolumeThreshold),
+  }
+}
+
+function normalizeValuation5y(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  return {
+    date: typeof raw.date === 'string' ? raw.date : null,
+    samples: toNumber(raw.samples),
+    peTtm: toNumber(raw.peTtm),
+    pbMrq: toNumber(raw.pbMrq),
+    pePct5y: toNumber(raw.pePct5y),
+    pbPct5y: toNumber(raw.pbPct5y),
+  }
+}
+
+function normalizeHints(raw) {
+  const allowed = new Set(['valuationLow', 'valuationHigh', 'rise60', 'nearHigh', 'extendedMa20'])
+  return (Array.isArray(raw) ? raw : [])
+    .filter((item) => typeof item === 'string' && allowed.has(item))
+    .slice(0, 8)
+}
+
 function normalizeFocus(raw) {
   const source = raw && typeof raw === 'object' ? raw : {}
   return {
@@ -80,6 +124,22 @@ function normalizeFocus(raw) {
     computedAt: typeof source.computedAt === 'string' ? source.computedAt : null,
     passingCount: toNumber(source.passingCount),
     marketSwitch: normalizeMarketSwitch(source.marketSwitch),
+    marketDropPause: source.marketDropPause === true,
+    marketChangePct: toNumber(source.marketChangePct),
+    changeBaseDate: typeof source.changeBaseDate === 'string' ? source.changeBaseDate : null,
+    removed: (Array.isArray(source.removed) ? source.removed : [])
+      .map((entry) => {
+        const code = normalizeCode(entry && entry.code)
+        if (!code) return null
+        return {
+          code,
+          name: cleanText(entry.name) || code,
+          rank: toNumber(entry.rank),
+          removedDate: typeof entry.removedDate === 'string' ? entry.removedDate : null,
+        }
+      })
+      .filter(Boolean)
+      .slice(0, 50),
     picks: (Array.isArray(source.picks) ? source.picks : [])
       .map((entry, index) => {
         const code = normalizeCode(entry && entry.code)
@@ -88,8 +148,30 @@ function normalizeFocus(raw) {
           rank: toNumber(entry.rank) ?? index + 1,
           code,
           name: cleanText(entry.name) || code,
+          industry: cleanText(entry.industry) || null,
           composite: toNumber(entry.composite),
           price: toNumber(entry.price),
+          pe: toNumber(entry.pe),
+          pb: toNumber(entry.pb),
+          roe: toNumber(entry.roe),
+          revenueGrowth: toNumber(entry.revenueGrowth),
+          profitGrowth: toNumber(entry.profitGrowth),
+          marketCap: toNumber(entry.marketCap),
+          momentum60: toNumber(entry.momentum60),
+          quoteTime: typeof entry.quoteTime === 'string' ? entry.quoteTime : null,
+          quoteDate: typeof entry.quoteDate === 'string' ? entry.quoteDate : null,
+          tradeDate: typeof entry.tradeDate === 'string' ? entry.tradeDate : null,
+          quality: toNumber(entry.quality),
+          growth: toNumber(entry.growth),
+          valuation: toNumber(entry.valuation),
+          momentum: toNumber(entry.momentum),
+          addedDate: typeof entry.addedDate === 'string' ? entry.addedDate : null,
+          isNew: entry.isNew === true,
+          trigger: normalizeTrigger(entry.trigger),
+          valuation5y: normalizeValuation5y(entry.valuation5y),
+          fromHigh250Pct: toNumber(entry.fromHigh250Pct),
+          change60Pct: toNumber(entry.change60Pct),
+          hints: normalizeHints(entry.hints),
         }
       })
       .filter(Boolean)
@@ -230,20 +312,8 @@ async function main() {
       try {
         const focus = await computeDailyFocus(config)
         if (!focusNow || focus.tradeDate > focusNow.tradeDate) {
-          state.focus = {
-            tradeDate: focus.tradeDate,
-            computedAt: focus.computedAt,
-            passingCount: focus.passingCount,
-            marketSwitch: focus.marketSwitch || null,
-            picks: focus.picks.map((pick) => ({
-              rank: pick.rank,
-              code: pick.code,
-              name: pick.name,
-              composite: pick.composite,
-              price: pick.price,
-              quoteTime: pick.tradeDate,
-            })),
-          }
+          state.focus = applyFocusTransition(state.focus, focus)
+          state.focus.closeRefreshedDate = today
           await writeState(state)
           console.log(`优质股票池已更新（交易日 ${focus.tradeDate}，${focus.picks.length} 只）`)
         }

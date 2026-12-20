@@ -264,6 +264,42 @@
     </section>`
   }
 
+  const FOCUS_HINTS = {
+    valuationLow: '估值低位',
+    valuationHigh: '估值高位',
+    rise60: '60日涨幅大',
+    nearHigh: '接近一年高点',
+    extendedMa20: '偏离MA20较远',
+  }
+
+  function focusTriggerText(trigger) {
+    if (!trigger || !trigger.status) return { status: '暂无触发数据', detail: '' }
+    let status = '暂无触发数据'
+    if (trigger.status === 'triggered') {
+      status = trigger.breakoutPass ? '已触发·突破' : trigger.pullbackPass ? '已触发·回踩' : '已触发'
+    } else if (trigger.status === 'waiting') {
+      status = '未触发·趋势成立'
+    } else if (trigger.status === 'trend') {
+      status = '未触发·趋势不成立'
+    } else if (trigger.status === 'momentum') {
+      status = '未触发·60日动量弱'
+    } else if (trigger.status === 'insufficient') {
+      status = '历史数据不足'
+    } else if (trigger.status === 'noquote') {
+      status = '无行情'
+    }
+    const detail = []
+    if (num(trigger.ma20) !== null) detail.push(`MA20 ${formatNumber(trigger.ma20, 2)}`)
+    if (num(trigger.ma60) !== null) detail.push(`MA60 ${formatNumber(trigger.ma60, 2)}`)
+    if (num(trigger.pullbackLow) !== null && num(trigger.pullbackHigh) !== null) {
+      detail.push(`回踩 ${formatNumber(trigger.pullbackLow, 2)}~${formatNumber(trigger.pullbackHigh, 2)}（需≥开盘）`)
+    }
+    if (num(trigger.high20) !== null) {
+      detail.push(`突破 >${formatNumber(trigger.high20, 2)} 且量≥${formatNumber(trigger.breakoutVolumeThreshold, 1)}×`)
+    }
+    return { status, detail: detail.join(' · ') }
+  }
+
   function poolRow(entry, index, mode) {
     const code = String(entry.code || '')
     const quote = quoteFor(code)
@@ -274,6 +310,9 @@
     if (mode === 'focus' && num(entry.composite) !== null) {
       subParts.push(`综合分 ${formatNumber(entry.composite, 1)}`)
     }
+    if (mode === 'focus' && entry.addedDate) {
+      subParts.push(`入池 ${entry.addedDate}`)
+    }
     if (mode === 'breakout') {
       subParts.push(`起爆分 ${formatNumber(entry.score, 1)}`)
       if (entry.addedDate) subParts.push(`加入 ${entry.addedDate}`)
@@ -283,11 +322,60 @@
       if (num(entry.ret20) !== null) subParts.push(`20日 ${formatPercent(entry.ret20, 1)}`)
       if (num(entry.ret60) !== null) subParts.push(`60日 ${formatPercent(entry.ret60, 1)}`)
     }
+    const extraLines = []
+    const tags = []
+    if (mode === 'focus') {
+      const valuation = entry.valuation5y
+      const valParts = []
+      if (valuation && num(valuation.pePct5y) !== null) {
+        valParts.push(`PE ${formatNumber(valuation.pePct5y, 1)}%`)
+      }
+      if (valuation && num(valuation.pbPct5y) !== null) {
+        valParts.push(`PB ${formatNumber(valuation.pbPct5y, 1)}%`)
+      }
+      const positionParts = []
+      if (num(entry.fromHigh250Pct) !== null) {
+        positionParts.push(`距一年高点 ${formatPercent(entry.fromHigh250Pct, 1)}`)
+      }
+      if (num(entry.change60Pct) !== null) {
+        positionParts.push(`60日 ${formatPercent(entry.change60Pct, 1)}`)
+      }
+      const lineParts = []
+      if (valParts.length > 0) lineParts.push(`估值分位（近5年） ${valParts.join(' / ')}`)
+      if (positionParts.length > 0) lineParts.push(positionParts.join(' · '))
+      if (lineParts.length > 0) extraLines.push(lineParts.join(' · '))
+      const triggerText = focusTriggerText(entry.trigger)
+      if (triggerText.detail) extraLines.push(`买入触发 ${triggerText.detail}`)
+      tags.push(triggerText.status)
+      if (Array.isArray(entry.hints)) {
+        for (const hint of entry.hints) {
+          if (FOCUS_HINTS[hint]) tags.push(FOCUS_HINTS[hint])
+        }
+      }
+    }
+    const newTag = mode === 'focus' && entry.isNew ? '<span class="tag new">新进</span>' : ''
+    const extraHtml = extraLines
+      .map((line) => `<div class="row-sub wrap">${escapeHtml(line)}</div>`)
+      .join('')
+    const tagsHtml =
+      tags.length > 0
+        ? `<div class="row-tags">${tags
+            .map((tag, tagIndex) => {
+              const className =
+                tagIndex === 0
+                  ? `signal${entry.trigger && entry.trigger.status === 'triggered' ? ' ok' : ''}`
+                  : 'tag'
+              return `<span class="${className}">${escapeHtml(tag)}</span>`
+            })
+            .join('')}</div>`
+        : ''
     return `<div class="row">
       <div class="rank${rank <= 3 ? ' top' : ''}">${rank}</div>
       <div class="row-main">
-        <div class="row-name">${escapeHtml(entry.name || code)}<span class="row-native">${escapeHtml(code)}</span></div>
+        <div class="row-name">${escapeHtml(entry.name || code)}<span class="row-native">${escapeHtml(code)}</span>${newTag}</div>
         <div class="row-sub">${subParts.map(escapeHtml).join(' · ')}</div>
+        ${extraHtml}
+        ${tagsHtml}
       </div>
       <div class="row-right">
         <div class="row-price">${formatPrice(price, code)}</div>
@@ -416,20 +504,30 @@
     if (Array.isArray(dashboard.warnings) && dashboard.warnings.includes('focus-update-failed')) {
       banners.push('优质股票池今日更新失败，名单可能还是之前的。')
     }
+    const focusPicks = Array.isArray(focus.picks) ? focus.picks : []
+    const focusNewCount = focusPicks.filter((entry) => entry && entry.isNew === true).length
+    const focusRemoved = Array.isArray(focus.removed) ? focus.removed : []
+    const focusChangeText =
+      `本次新进 ${focusNewCount}，剔除 ${focusRemoved.length}` +
+      (focusRemoved.length > 0
+        ? `：${focusRemoved.map((entry) => `${entry.name || entry.code}（${entry.code}）`).join('、')}`
+        : '')
 
     content.innerHTML = [
       ...banners.map(banner),
       indexSection(),
       poolSection({
         title: '优质股票池',
-        desc: '原多因子筛选，最多 20 只，按综合分排序；只在沪深300站上 MA60 时发出买入提醒。',
+        desc: '原多因子筛选，最多 20 只，按综合分排序；只在沪深300站上 MA60 时发出买入提醒。页面显示买点条件、估值分位和距一年高点，仅作研究参考。',
         meta: [
           focus.tradeDate ? `最新选股日 ${focus.tradeDate}` : null,
           switchBadge(focus.marketSwitch),
           switchCaption(focus.marketSwitch),
+          focus.marketDropPause ? '沪深300跌幅超2%，今日提醒暂停' : null,
+          focusChangeText,
         ],
         mode: 'focus',
-        entries: focus.picks,
+        entries: focusPicks,
         empty: '当前空池',
       }),
       poolSection({
