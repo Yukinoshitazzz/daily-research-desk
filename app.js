@@ -278,6 +278,11 @@
     return Math.max(0, Math.min(99, Math.round(100 - num(value))))
   }
 
+  function formatGrowth(value) {
+    if (num(value) === null) return '—'
+    return formatPercent(value, 1)
+  }
+
   function focusTriggerText(trigger, context = {}) {
     if (!trigger || !trigger.status) return { status: '暂无触发数据', maLine: '', ruleLine: '' }
     let status = '暂无触发数据'
@@ -380,6 +385,17 @@
         for (const hint of entry.hints) {
           if (FOCUS_HINTS[hint]) tags.push(FOCUS_HINTS[hint])
         }
+      }
+      if (entry.industry) tags.push(`行业 ${entry.industry}`)
+      const pePbParts = []
+      if (num(entry.pe) !== null) pePbParts.push(`PE ${formatNumber(entry.pe, 1)}`)
+      if (num(entry.pb) !== null) pePbParts.push(`PB ${formatNumber(entry.pb, 2)}`)
+      if (pePbParts.length > 0) tags.push(pePbParts.join(', '))
+      if (num(entry.roe) !== null) tags.push(`ROE ${formatNumber(entry.roe, 1)}%`)
+      if (num(entry.revenueGrowth) !== null) tags.push(`营收 ${formatGrowth(entry.revenueGrowth)}`)
+      if (num(entry.profitGrowth) !== null) tags.push(`净利 ${formatGrowth(entry.profitGrowth)}`)
+      if (entry.trigger && num(entry.trigger.volumeMultiple) !== null) {
+        tags.push(`成交量 ${formatNumber(entry.trigger.volumeMultiple, 2)}×20日均量`)
       }
     }
     const newTag = mode === 'focus' && entry.isNew ? '<span class="tag new">新进</span>' : ''
