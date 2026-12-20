@@ -179,15 +179,19 @@ async function writeState(state) {
 }
 
 function buildDashboard(state, today, warnings) {
+  const focus = normalizeFocus(state.focus)
+  const etf = normalizeEtfState(state.etf)
+  const breakout = normalizeBreakout(state.breakout)
   return {
     ok: true,
     asOf: new Date().toISOString(),
     today,
+    dataDate: breakout.tradeDate || focus.tradeDate || etf.tradeDate || today,
     warnings,
     monitor: {
-      focus: normalizeFocus(state.focus),
-      etf: normalizeEtfState(state.etf),
-      breakout: normalizeBreakout(state.breakout),
+      focus,
+      etf,
+      breakout,
       holdings: normalizeHoldings(state.holdings),
     },
   }

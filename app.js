@@ -223,7 +223,8 @@
   function header() {
     const parts = []
     if (state.lastQuotesAt) parts.push(`更新于 ${formatClock(state.lastQuotesAt)}`)
-    const today = state.dashboard && state.dashboard.today
+    const today =
+      (state.dashboard && (state.dashboard.dataDate || state.dashboard.today)) || null
     if (today) parts.push(`数据日 ${today}`)
     updatedLabel.textContent = parts.length > 0 ? parts.join(' · ') : '正在载入…'
   }
