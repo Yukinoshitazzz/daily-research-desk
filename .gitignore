@@ -1,0 +1,5 @@
+cloud/monitor.log
+cloud/monitor.log.1
+cloud/state.json.tmp
+node_modules/
+.DS_Store

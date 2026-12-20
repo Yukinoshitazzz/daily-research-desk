@@ -1,0 +1,61 @@
+{
+  "enabled": true,
+  "wechatNotify": {
+    "port": 47832,
+    "tokenFile": "C:\\Users\\Yukino\\.dsh\\weixin\\notify.json",
+    "timeoutMs": 30000
+  },
+  "focusTop": 20,
+  "quality": {
+    "marketSwitchMa": 60
+  },
+  "etf": {
+    "enabled": true,
+    "poolMax": 20,
+    "rebalanceTradingDays": 10,
+    "minAvgAmount20": 50000000,
+    "minBars": 250,
+    "prefilterAmount": 20000000,
+    "marketSwitchMa": 20
+  },
+  "manualWatchCodes": [],
+  "signals": {
+    "pullbackBandPct": 1.5,
+    "breakoutVolumeMultiple": 1.5,
+    "marketDropPct": -2,
+    "minMomentum60Pct": 0,
+    "requireDayOpen": true
+  },
+  "breakout": {
+    "enabled": true,
+    "poolMax": 10,
+    "minFreeCapYi": 20,
+    "maxFreeCapYi": 200,
+    "minTurnoverPct": 3,
+    "minVolumeRatio": 1.5,
+    "minAdx": 20,
+    "maxAdx": 25,
+    "minChange10Pct": 0,
+    "maxChange10Pct": 20,
+    "minLastChangePct": 0,
+    "minBars": 120,
+    "macdPersistenceLookback": 120,
+    "maxMacdSwitches120": 10,
+    "minStyleConfirmations": 2,
+    "ignitionConfirmations": 2,
+    "removeBelowMa20": true,
+    "removeMacdDeadCross": true,
+    "redCandleExitEnabled": true,
+    "redCandleVolumeLookback": 20,
+    "redCandleVolumeMultiple": 2,
+    "badNewsRemoval": true,
+    "manualAddCodes": [],
+    "manualRemoveCodes": [],
+    "scoreWeights": {
+      "volume": 0.3,
+      "strength": 0.3,
+      "trend": 0.2,
+      "position": 0.2
+    }
+  }
+}

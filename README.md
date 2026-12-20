@@ -1,1 +1,66 @@
-# daily-research-desk
+# 每日投研台 · iPhone PWA
+
+手机端每日投研台。PWA 托管在 GitHub Pages，选股计算由 GitHub Actions 在工作日盘后自动运行，
+**不需要开着家里的电脑或 DeepSeek Harness**。页面里的指数、个股/ETF 现价由手机直接向腾讯公开行情接口获取。
+
+## 页面内容
+
+- 主要指数：上证指数、深证成指、创业板指、沪深300、标普500、纳斯达克、道琼斯、VIX（腾讯行情）。
+- 优质股票池（综合分）、起爆观察池（起爆分）、ETF 趋势池（趋势分）。
+- 持仓观察区。
+- 发现（读取 `data/discoveries.json`）。
+
+三个池子的规则与 `E:\dsh workspace\stock-monitor\monitor.mjs` 一致；云端使用 `cloud/monitor.mjs` 副本。
+
+## 数据流
+
+```
+GitHub Actions（工作日 15:13 / 15:43 / 16:13 北京时间）
+  └─ node cloud/daily-update.mjs
+       ├─ monitor.mjs --close   起爆池、ETF 趋势池、持仓复核（跳过微信通知）
+       ├─ computeDailyFocus     优质股票池
+       └─ 写 data/dashboard.json + cloud/state.json
+  └─ 自动提交到 main
+GitHub Pages
+  └─ index.html / app.js / style.css / data/*.json
+iPhone PWA
+  ├─ 读 data/dashboard.json（池子名单，盘后更新）
+  └─ 直接请求 qt.gtimg.cn（实时指数和价格，打开时每 30 秒刷新）
+```
+
+## 首次部署 / 更新页面文件
+
+仓库为公开仓库，GitHub Pages 免费托管。工作区外的发布脚本见
+`E:\dsh workspace\.secrets\`（不随仓库提交），使用 GitHub REST API 创建仓库、上传文件并开启 Pages。
+
+发布后在仓库 Actions 里运行一次 `Daily desk update`（或等待工作日 15:13 自动运行）即可生成当天数据。
+
+## 后续修改规则
+
+1. 修改本机 `stock-monitor/monitor.mjs` / `config.json`。
+2. 同步复制到本目录的 `cloud/monitor.mjs` / `cloud/config.json`。
+3. 把变更提交到 GitHub（不要用本地的 `cloud/state.json` 覆盖线上的 `cloud/state.json`）。
+
+## 在 iPhone 上安装
+
+1. Safari 打开 `https://<你的 GitHub 用户名>.github.io/daily-research-desk/`。
+2. 分享 → 添加到主屏幕。
+3. 从主屏幕图标打开，即全屏运行；打开或回到前台会自动刷新。
+
+## 已知限制
+
+- 仓库公开：池子名单、持仓（当前为空）、评分数据都会出现在公共仓库和网页中。
+- 三个池子按现有规则**盘后**更新，不是盘中实时重算；指数和价格是实时行情。
+- 微信提醒仍由本机 DSH 发送，电脑关机时不会送达；「发现」栏目的 AI 每日更新也还没迁到云端。
+- GitHub Actions 定时任务可能延迟数分钟；如某天 15:13 抓不到当日收盘数据，15:43 / 16:13 会自动重试。
+- 行情来自腾讯公开接口，可能延迟或限流。
+
+## 测试
+
+```powershell
+# 只根据现有 state.json 生成页面数据
+node cloud/daily-update.mjs --build-only
+
+# 干跑一次收盘复核（不写状态）
+node cloud/monitor.mjs --close --dry-run
+```

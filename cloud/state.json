@@ -1,0 +1,454 @@
+{
+  "version": 2,
+  "focus": {
+    "tradeDate": "2026-12-18",
+    "computedAt": "2026-12-20 19:50:33",
+    "passingCount": 83,
+    "marketSwitch": {
+      "available": true,
+      "on": false,
+      "date": "2026-12-18",
+      "close": 3990.7,
+      "ma": 4111.8,
+      "maPeriod": 60
+    },
+    "picks": [
+      {
+        "rank": 1,
+        "code": "002648",
+        "name": "卫星化学",
+        "composite": 73.3,
+        "price": 26.1,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 2,
+        "code": "301308",
+        "name": "江波龙",
+        "composite": 69.8,
+        "price": 194.58,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 3,
+        "code": "000792",
+        "name": "盐湖股份",
+        "composite": 66.9,
+        "price": 23.99,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 4,
+        "code": "601872",
+        "name": "招商轮船",
+        "composite": 66.3,
+        "price": 14.91,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 5,
+        "code": "603268",
+        "name": "恒力重工",
+        "composite": 66.2,
+        "price": 183.58,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 6,
+        "code": "600999",
+        "name": "招商证券",
+        "composite": 64.9,
+        "price": 15.24,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 7,
+        "code": "600989",
+        "name": "宝丰能源",
+        "composite": 63.7,
+        "price": 21.49,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 8,
+        "code": "603986",
+        "name": "兆易创新",
+        "composite": 62.2,
+        "price": 225.12,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 9,
+        "code": "002379",
+        "name": "宏桥控股",
+        "composite": 61.7,
+        "price": 12.51,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 10,
+        "code": "601919",
+        "name": "中远海控",
+        "composite": 61.1,
+        "price": 17.74,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 11,
+        "code": "000408",
+        "name": "藏格矿业",
+        "composite": 61,
+        "price": 62.21,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 12,
+        "code": "601600",
+        "name": "中国铝业",
+        "composite": 60.1,
+        "price": 7.84,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 13,
+        "code": "600919",
+        "name": "江苏银行",
+        "composite": 59.9,
+        "price": 13.4,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 14,
+        "code": "603993",
+        "name": "洛阳钼业",
+        "composite": 59.3,
+        "price": 12.53,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 15,
+        "code": "601225",
+        "name": "陕西煤业",
+        "composite": 58.8,
+        "price": 29.44,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 16,
+        "code": "600026",
+        "name": "中远海能",
+        "composite": 58.8,
+        "price": 16.3,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 17,
+        "code": "600309",
+        "name": "万华化学",
+        "composite": 58.7,
+        "price": 69,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 18,
+        "code": "605117",
+        "name": "德业股份",
+        "composite": 58.4,
+        "price": 63.8,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 19,
+        "code": "603259",
+        "name": "药明康德",
+        "composite": 58.4,
+        "price": 153.5,
+        "quoteTime": "2026-12-18"
+      },
+      {
+        "rank": 20,
+        "code": "000776",
+        "name": "广发证券",
+        "composite": 58.4,
+        "price": 19.05,
+        "quoteTime": "2026-12-18"
+      }
+    ]
+  },
+  "breakout": {
+    "tradeDate": "2026-12-18",
+    "updatedAt": "2026-12-18 15:40:09",
+    "entries": []
+  },
+  "holdings": [],
+  "alerts": {
+    "2026-12-18": {}
+  },
+  "etf": {
+    "tradeDate": "2026-12-18",
+    "updatedAt": "2026-12-20 19:50:36",
+    "rebalanceDate": "2026-12-18",
+    "marketSwitch": {
+      "available": true,
+      "on": false,
+      "date": "2026-12-18",
+      "close": 3990.7,
+      "ma": 4005.04,
+      "maPeriod": 20
+    },
+    "universeCount": 1754,
+    "candidateCount": 427,
+    "evaluatedCount": 19,
+    "passingCount": 19,
+    "entries": [
+      {
+        "code": "513290",
+        "name": "纳指生物科技ETF汇添富",
+        "close": 2.023,
+        "ma20": 1.936,
+        "ma60": 1.858,
+        "ma120": 1.777,
+        "ret20": 18.72,
+        "ret60": 17,
+        "avgAmount20": 517816215,
+        "score": 17.9,
+        "rank": 1
+      },
+      {
+        "code": "512690",
+        "name": "酒ETF鹏华",
+        "close": 0.469,
+        "ma20": 0.458,
+        "ma60": 0.436,
+        "ma120": 0.428,
+        "ret20": 8.82,
+        "ret60": 14.95,
+        "avgAmount20": 672383297,
+        "score": 11.9,
+        "rank": 2
+      },
+      {
+        "code": "510630",
+        "name": "消费ETF华夏",
+        "close": 0.889,
+        "ma20": 0.873,
+        "ma60": 0.835,
+        "ma120": 0.819,
+        "ret20": 5.58,
+        "ret60": 12.67,
+        "avgAmount20": 50462411,
+        "score": 9.1,
+        "rank": 3
+      },
+      {
+        "code": "515170",
+        "name": "食品饮料ETF华夏",
+        "close": 0.511,
+        "ma20": 0.501,
+        "ma60": 0.48,
+        "ma120": 0.471,
+        "ret20": 5.58,
+        "ret60": 12.56,
+        "avgAmount20": 107801862,
+        "score": 9.1,
+        "rank": 4
+      },
+      {
+        "code": "515650",
+        "name": "消费50ETF富国",
+        "close": 1.198,
+        "ma20": 1.176,
+        "ma60": 1.117,
+        "ma120": 1.086,
+        "ret20": 3.1,
+        "ret60": 14.42,
+        "avgAmount20": 133645550,
+        "score": 8.8,
+        "rank": 5
+      },
+      {
+        "code": "159928",
+        "name": "消费ETF",
+        "close": 0.729,
+        "ma20": 0.719,
+        "ma60": 0.69,
+        "ma120": 0.675,
+        "ret20": 3.55,
+        "ret60": 12.33,
+        "avgAmount20": 470176901,
+        "score": 7.9,
+        "rank": 6
+      },
+      {
+        "code": "515450",
+        "name": "红利低波50ETF南方",
+        "close": 1.517,
+        "ma20": 1.511,
+        "ma60": 1.469,
+        "ma120": 1.434,
+        "ret20": 0.13,
+        "ret60": 8.98,
+        "avgAmount20": 376518004,
+        "score": 4.6,
+        "rank": 7
+      },
+      {
+        "code": "515100",
+        "name": "红利低波100ETF景顺",
+        "close": 1.502,
+        "ma20": 1.485,
+        "ma60": 1.455,
+        "ma120": 1.427,
+        "ret20": 1.14,
+        "ret60": 7.75,
+        "avgAmount20": 109162219,
+        "score": 4.4,
+        "rank": 8
+      },
+      {
+        "code": "562060",
+        "name": "标普A股红利ETF华宝",
+        "close": 0.631,
+        "ma20": 0.619,
+        "ma60": 0.614,
+        "ma120": 0.611,
+        "ret20": 2.6,
+        "ret60": 4.3,
+        "avgAmount20": 54813957,
+        "score": 3.4,
+        "rank": 9
+      },
+      {
+        "code": "511130",
+        "name": "30年国债ETF博时",
+        "close": 113.363,
+        "ma20": 112.086,
+        "ma60": 110.892,
+        "ma120": 109.26,
+        "ret20": 2.03,
+        "ret60": 4.39,
+        "avgAmount20": 3611045148,
+        "score": 3.2,
+        "rank": 10
+      },
+      {
+        "code": "511090",
+        "name": "30年国债ETF鹏扬",
+        "close": 123.96,
+        "ma20": 122.616,
+        "ma60": 121.432,
+        "ma120": 119.731,
+        "ret20": 1.93,
+        "ret60": 4.11,
+        "avgAmount20": 5383427926,
+        "score": 3,
+        "rank": 11
+      },
+      {
+        "code": "510880",
+        "name": "红利ETF华泰柏瑞",
+        "close": 3.45,
+        "ma20": 3.41,
+        "ma60": 3.401,
+        "ma120": 3.335,
+        "ret20": 0.61,
+        "ret60": 3.08,
+        "avgAmount20": 490862218,
+        "score": 1.8,
+        "rank": 12
+      },
+      {
+        "code": "511100",
+        "name": "国债ETF华夏",
+        "close": 113.346,
+        "ma20": 112.781,
+        "ma60": 112.071,
+        "ma120": 111.119,
+        "ret20": 0.93,
+        "ret60": 2.33,
+        "avgAmount20": 4308899424,
+        "score": 1.6,
+        "rank": 13
+      },
+      {
+        "code": "511020",
+        "name": "国债ETF平安",
+        "close": 120.475,
+        "ma20": 119.995,
+        "ma60": 119.299,
+        "ma120": 118.599,
+        "ret20": 0.75,
+        "ret60": 1.83,
+        "avgAmount20": 4257773682,
+        "score": 1.3,
+        "rank": 14
+      },
+      {
+        "code": "511260",
+        "name": "十年国债ETF国泰",
+        "close": 136.981,
+        "ma20": 136.44,
+        "ma60": 135.751,
+        "ma120": 135.578,
+        "ret20": 0.7,
+        "ret60": 0.74,
+        "avgAmount20": 3540334482,
+        "score": 0.7,
+        "rank": 15
+      },
+      {
+        "code": "511010",
+        "name": "国债ETF国泰",
+        "close": 142.013,
+        "ma20": 141.702,
+        "ma60": 141.29,
+        "ma120": 141.149,
+        "ret20": 0.43,
+        "ret60": 0.54,
+        "avgAmount20": 2929454025,
+        "score": 0.5,
+        "rank": 16
+      },
+      {
+        "code": "511520",
+        "name": "政金债ETF富国",
+        "close": 119.604,
+        "ma20": 119.391,
+        "ma60": 119.391,
+        "ma120": 118.827,
+        "ret20": 0.2,
+        "ret60": 0.87,
+        "avgAmount20": 2183526684,
+        "score": 0.5,
+        "rank": 17
+      },
+      {
+        "code": "511580",
+        "name": "国债ETF招商",
+        "close": 110.387,
+        "ma20": 110.211,
+        "ma60": 109.999,
+        "ma120": 109.785,
+        "ret20": 0.3,
+        "ret60": 0.62,
+        "avgAmount20": 2763860694,
+        "score": 0.5,
+        "rank": 18
+      },
+      {
+        "code": "511160",
+        "name": "国债ETF东财",
+        "close": 102.706,
+        "ma20": 102.526,
+        "ma60": 102.34,
+        "ma120": 102.164,
+        "ret20": 0.26,
+        "ret60": 0.59,
+        "avgAmount20": 237194323,
+        "score": 0.4,
+        "rank": 19
+      }
+    ],
+    "checkedDate": "2026-12-18"
+  }
+}
