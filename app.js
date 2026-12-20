@@ -272,11 +272,13 @@
     extendedMa20: '偏离MA20较远',
   }
 
-  function focusTriggerText(trigger) {
+  function focusTriggerText(trigger, context = {}) {
     if (!trigger || !trigger.status) return { status: '暂无触发数据', detail: '' }
     let status = '暂无触发数据'
     if (trigger.status === 'triggered') {
-      status = trigger.breakoutPass ? '已触发·突破' : trigger.pullbackPass ? '已触发·回踩' : '已触发'
+      if (context.marketOn === false) status = '已触发·开关关闭'
+      else if (context.marketDropPause === true) status = '已触发·大跌暂停'
+      else status = trigger.breakoutPass ? '已触发·突破' : trigger.pullbackPass ? '已触发·回踩' : '已触发'
     } else if (trigger.status === 'waiting') {
       status = '未触发·趋势成立'
     } else if (trigger.status === 'trend') {
@@ -300,7 +302,7 @@
     return { status, detail: detail.join(' · ') }
   }
 
-  function poolRow(entry, index, mode) {
+  function poolRow(entry, index, mode, context) {
     const code = String(entry.code || '')
     const quote = quoteFor(code)
     const price = quote ? quote.price : num(entry.close) !== null ? num(entry.close) : num(entry.price)
@@ -344,7 +346,7 @@
       if (valParts.length > 0) lineParts.push(`估值分位（近5年） ${valParts.join(' / ')}`)
       if (positionParts.length > 0) lineParts.push(positionParts.join(' · '))
       if (lineParts.length > 0) extraLines.push(lineParts.join(' · '))
-      const triggerText = focusTriggerText(entry.trigger)
+      const triggerText = focusTriggerText(entry.trigger, context)
       if (triggerText.detail) extraLines.push(`买入触发 ${triggerText.detail}`)
       tags.push(triggerText.status)
       if (Array.isArray(entry.hints)) {
@@ -386,7 +388,9 @@
 
   function poolSection(options) {
     const entries = Array.isArray(options.entries) ? options.entries : []
-    const rows = entries.map((entry, index) => poolRow(entry, index, options.mode)).join('')
+    const rows = entries
+      .map((entry, index) => poolRow(entry, index, options.mode, options.context))
+      .join('')
     const meta = options.meta.filter(Boolean)
     return `<section class="card">
       <div class="section-head">
@@ -529,6 +533,10 @@
         mode: 'focus',
         entries: focusPicks,
         empty: '当前空池',
+        context: {
+          marketOn: Boolean(focus.marketSwitch && focus.marketSwitch.on === true),
+          marketDropPause: focus.marketDropPause === true,
+        },
       }),
       poolSection({
         title: '起爆观察池',
