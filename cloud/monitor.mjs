@@ -790,6 +790,7 @@ function computeQualityHints(pick) {
   if (valuation && Number.isFinite(valuation.pePct5y) && Number.isFinite(valuation.pbPct5y)) {
     if (valuation.pePct5y <= 30 && valuation.pbPct5y <= 30) hints.push('valuationLow')
     else if (valuation.pePct5y >= 70 && valuation.pbPct5y >= 70) hints.push('valuationHigh')
+    if (valuation.pePct5y <= 30 && valuation.pbPct5y >= 70) hints.push('peLowPbHigh')
   }
   if (Number.isFinite(pick.change60Pct) && pick.change60Pct >= 30) hints.push('rise60')
   if (Number.isFinite(pick.fromHigh250Pct) && pick.fromHigh250Pct > -5) hints.push('nearHigh')

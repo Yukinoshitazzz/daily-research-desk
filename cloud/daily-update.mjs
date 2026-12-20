@@ -111,7 +111,7 @@ function normalizeValuation5y(raw) {
 }
 
 function normalizeHints(raw) {
-  const allowed = new Set(['valuationLow', 'valuationHigh', 'rise60', 'nearHigh', 'extendedMa20'])
+  const allowed = new Set(['valuationLow', 'valuationHigh', 'peLowPbHigh', 'rise60', 'nearHigh', 'extendedMa20'])
   return (Array.isArray(raw) ? raw : [])
     .filter((item) => typeof item === 'string' && allowed.has(item))
     .slice(0, 8)

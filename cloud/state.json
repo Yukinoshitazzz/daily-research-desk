@@ -2,7 +2,7 @@
   "version": 2,
   "focus": {
     "tradeDate": "2026-12-18",
-    "computedAt": "2026-12-21 01:44:50",
+    "computedAt": "2026-12-21 02:15:00",
     "passingCount": 83,
     "marketSwitch": {
       "available": true,
@@ -243,7 +243,9 @@
           "pePct5y": 0.2,
           "pbPct5y": 83.9
         },
-        "hints": [],
+        "hints": [
+          "peLowPbHigh"
+        ],
         "addedDate": "2026-12-18",
         "isNew": false
       },

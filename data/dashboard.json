@@ -1,13 +1,13 @@
 {
   "ok": true,
-  "asOf": "2026-12-20T17:44:50.784Z",
+  "asOf": "2026-12-20T18:15:00.639Z",
   "today": "2026-12-21",
   "dataDate": "2026-12-18",
   "warnings": [],
   "monitor": {
     "focus": {
       "tradeDate": "2026-12-18",
-      "computedAt": "2026-12-21 01:44:50",
+      "computedAt": "2026-12-21 02:15:00",
       "passingCount": 83,
       "marketSwitch": {
         "available": true,
@@ -248,7 +248,9 @@
           },
           "fromHigh250Pct": -35.12,
           "change60Pct": -31.35,
-          "hints": []
+          "hints": [
+            "peLowPbHigh"
+          ]
         },
         {
           "rank": 5,

@@ -267,9 +267,15 @@
   const FOCUS_HINTS = {
     valuationLow: '估值低位',
     valuationHigh: '估值高位',
+    peLowPbHigh: 'PE低·PB高（周期高位）',
     rise60: '60日涨幅大',
     nearHigh: '接近一年高点',
     extendedMa20: '偏离MA20较远',
+  }
+
+  function lowerThanDaysPct(value) {
+    if (num(value) === null) return null
+    return Math.max(0, Math.min(99, Math.round(100 - num(value))))
   }
 
   function focusTriggerText(trigger, context = {}) {
@@ -329,11 +335,13 @@
     if (mode === 'focus') {
       const valuation = entry.valuation5y
       const valParts = []
-      if (valuation && num(valuation.pePct5y) !== null) {
-        valParts.push(`PE ${formatNumber(valuation.pePct5y, 1)}%`)
+      const peLower = valuation ? lowerThanDaysPct(valuation.pePct5y) : null
+      const pbLower = valuation ? lowerThanDaysPct(valuation.pbPct5y) : null
+      if (peLower !== null) {
+        valParts.push(`PE 低于过去5年 ${peLower}% 的交易日`)
       }
-      if (valuation && num(valuation.pbPct5y) !== null) {
-        valParts.push(`PB ${formatNumber(valuation.pbPct5y, 1)}%`)
+      if (pbLower !== null) {
+        valParts.push(`PB 低于过去5年 ${pbLower}% 的交易日`)
       }
       const positionParts = []
       if (num(entry.fromHigh250Pct) !== null) {
@@ -343,7 +351,7 @@
         positionParts.push(`60日 ${formatPercent(entry.change60Pct, 1)}`)
       }
       const lineParts = []
-      if (valParts.length > 0) lineParts.push(`估值分位（近5年） ${valParts.join(' / ')}`)
+      if (valParts.length > 0) lineParts.push(valParts.join(' · '))
       if (positionParts.length > 0) lineParts.push(positionParts.join(' · '))
       if (lineParts.length > 0) extraLines.push(lineParts.join(' · '))
       const triggerText = focusTriggerText(entry.trigger, context)
