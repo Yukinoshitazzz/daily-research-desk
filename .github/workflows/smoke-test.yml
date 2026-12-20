@@ -1,0 +1,31 @@
+name: Smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Dry-run close review (no state writes)
+        working-directory: cloud
+        env:
+          DESK_NO_NOTIFY: '1'
+        run: node monitor.mjs --close --dry-run
+
+      - name: Compute quality pool (no state writes)
+        working-directory: cloud
+        run: |
+          node --input-type=module -e "import { readConfig, computeDailyFocus } from './monitor.mjs'; const f = await computeDailyFocus(await readConfig()); console.log(JSON.stringify({ tradeDate: f.tradeDate, passing: f.passingCount, top: f.picks.slice(0, 3).map((p) => p.name) }));"
