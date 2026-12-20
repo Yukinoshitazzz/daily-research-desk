@@ -765,6 +765,7 @@ function computeQualityTrigger({ quote, bars, dataDate, config }) {
     status,
     dataDate: dataDate || null,
     price: round(price, 2),
+    open: Number.isFinite(quote.open) ? round(quote.open, 2) : null,
     ma20: round(ma20, 2),
     ma60: round(ma60, 2),
     high20: round(high20, 2),

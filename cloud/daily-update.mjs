@@ -79,6 +79,7 @@ function normalizeTrigger(raw) {
     status: typeof raw.status === 'string' ? raw.status : null,
     dataDate: typeof raw.dataDate === 'string' ? raw.dataDate : null,
     price: toNumber(raw.price),
+    open: toNumber(raw.open),
     ma20: toNumber(raw.ma20),
     ma60: toNumber(raw.ma60),
     high20: toNumber(raw.high20),

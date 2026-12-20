@@ -267,7 +267,7 @@
   const FOCUS_HINTS = {
     valuationLow: '估值低位',
     valuationHigh: '估值高位',
-    peLowPbHigh: 'PE低·PB高（周期高位）',
+    peLowPbHigh: 'PE低、PB高（周期高位）',
     rise60: '60日涨幅大',
     nearHigh: '接近一年高点',
     extendedMa20: '偏离MA20较远',
@@ -279,33 +279,51 @@
   }
 
   function focusTriggerText(trigger, context = {}) {
-    if (!trigger || !trigger.status) return { status: '暂无触发数据', detail: '' }
+    if (!trigger || !trigger.status) return { status: '暂无触发数据', maLine: '', ruleLine: '' }
     let status = '暂无触发数据'
     if (trigger.status === 'triggered') {
-      if (context.marketOn === false) status = '已触发·开关关闭'
-      else if (context.marketDropPause === true) status = '已触发·大跌暂停'
-      else status = trigger.breakoutPass ? '已触发·突破' : trigger.pullbackPass ? '已触发·回踩' : '已触发'
+      if (context.marketOn === false) status = '已触发（开关关闭）'
+      else if (context.marketDropPause === true) status = '已触发（大跌暂停）'
+      else status = trigger.breakoutPass ? '已触发（突破）' : trigger.pullbackPass ? '已触发（回踩）' : '已触发'
     } else if (trigger.status === 'waiting') {
-      status = '未触发·趋势成立'
+      status = '未触发（趋势成立）'
     } else if (trigger.status === 'trend') {
-      status = '未触发·趋势不成立'
+      status = '未触发（趋势不成立）'
     } else if (trigger.status === 'momentum') {
-      status = '未触发·60日动量弱'
+      status = '未触发（60日动量弱）'
     } else if (trigger.status === 'insufficient') {
       status = '历史数据不足'
     } else if (trigger.status === 'noquote') {
       status = '无行情'
     }
-    const detail = []
-    if (num(trigger.ma20) !== null) detail.push(`MA20 ${formatNumber(trigger.ma20, 2)}`)
-    if (num(trigger.ma60) !== null) detail.push(`MA60 ${formatNumber(trigger.ma60, 2)}`)
-    if (num(trigger.pullbackLow) !== null && num(trigger.pullbackHigh) !== null) {
-      detail.push(`回踩 ${formatNumber(trigger.pullbackLow, 2)}~${formatNumber(trigger.pullbackHigh, 2)}（需≥开盘）`)
+    const maLine =
+      num(trigger.ma20) !== null && num(trigger.ma60) !== null
+        ? `MA20 ${formatNumber(trigger.ma20, 2)}，MA60 ${formatNumber(trigger.ma60, 2)}`
+        : ''
+    let ruleLine = ''
+    if (
+      num(trigger.ma20) !== null &&
+      num(trigger.ma60) !== null &&
+      num(trigger.pullbackLow) !== null &&
+      num(trigger.pullbackHigh) !== null &&
+      num(trigger.high20) !== null
+    ) {
+      const ma20 = num(trigger.ma20)
+      const ma60 = num(trigger.ma60)
+      const above = ma20 > ma60
+      const relation = above ? 'MA20 大于 MA60' : ma20 < ma60 ? 'MA20 小于 MA60' : 'MA20 等于 MA60'
+      const low = formatNumber(trigger.pullbackLow, 2)
+      const high = formatNumber(trigger.pullbackHigh, 2)
+      const breakout = formatNumber(trigger.high20, 2)
+      const volume = formatNumber(trigger.breakoutVolumeThreshold, 1)
+      const open = formatNumber(trigger.open, 2)
+      if (above) {
+        ruleLine = `买入触发：${relation}；趋势条件还要求现价高于 MA60、60日涨幅为正。回踩到 ${low} 至 ${high} 之间并且现价不低于当日开盘价 ${open}，或者突破 ${breakout} 并且成交量达到 20 日均量的 ${volume} 倍时触发。`
+      } else {
+        ruleLine = `买入触发：${relation}，趋势条件还不满足。还要等 MA20 站上 MA60，并且现价高于 MA60、60日涨幅为正；之后回踩到 ${low} 至 ${high} 之间并且现价不低于当日开盘价 ${open}，或者突破 ${breakout} 并且成交量达到 20 日均量的 ${volume} 倍时才会触发。`
+      }
     }
-    if (num(trigger.high20) !== null) {
-      detail.push(`突破 >${formatNumber(trigger.high20, 2)} 且量≥${formatNumber(trigger.breakoutVolumeThreshold, 1)}×`)
-    }
-    return { status, detail: detail.join(' · ') }
+    return { status, maLine, ruleLine }
   }
 
   function poolRow(entry, index, mode, context) {
@@ -355,7 +373,8 @@
       if (positionParts.length > 0) lineParts.push(positionParts.join(' · '))
       if (lineParts.length > 0) extraLines.push(lineParts.join(' · '))
       const triggerText = focusTriggerText(entry.trigger, context)
-      if (triggerText.detail) extraLines.push(`买入触发 ${triggerText.detail}`)
+      if (triggerText.maLine) extraLines.push(triggerText.maLine)
+      if (triggerText.ruleLine) extraLines.push(triggerText.ruleLine)
       tags.push(triggerText.status)
       if (Array.isArray(entry.hints)) {
         for (const hint of entry.hints) {
