@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "asOf": "2026-12-21T16:44:15.633Z",
+  "asOf": "2026-12-21T16:47:34.278Z",
   "today": "2026-12-22",
   "dataDate": "2026-12-21",
   "warnings": [],
@@ -1393,7 +1393,7 @@
     "holdings": []
   },
   "thermometer": {
-    "updatedAt": "2026-12-21T16:44:23.374Z",
+    "updatedAt": "2026-12-21T16:47:46.082Z",
     "asOf": "2026-12-21",
     "referenceDate": "2026-12-22",
     "source": "蛋卷基金（雪球）/ 中证指数",
@@ -1788,7 +1788,7 @@
         "key": "tech-ai",
         "title": "七、科技与AI",
         "short": "科技与AI",
-        "note": "中证指数官方 PE，近 5 年分位；只显示 PE，不含 PB/股息。算力/电子偏 AI 硬件，计算机/软件服务偏 AI 软件。",
+        "note": "中证指数官方 PE，近 5 年分位；只显示 PE，不含 PB/股息。算力/CPO/半导体偏 AI 硬件，软件服务偏 AI 软件；CPO 用中证光通信主题指数代理。",
         "date": "2026-12-21",
         "items": [
           {
@@ -1824,15 +1824,15 @@
             "windowYears": 5
           },
           {
-            "code": "930652",
-            "name": "电子",
+            "code": "931723",
+            "name": "CPO",
             "metric": "pe",
             "date": "2026-12-21",
-            "pe": 30.47,
+            "pe": 29.74,
             "pb": null,
-            "pePct": 33.28,
+            "pePct": 59.51,
             "pbPct": null,
-            "percentile": 33.28,
+            "percentile": 59.51,
             "dividendYieldPct": null,
             "roePct": null,
             "missing": false,
@@ -1840,15 +1840,15 @@
             "windowYears": 5
           },
           {
-            "code": "930651",
-            "name": "计算机",
+            "code": "H30184",
+            "name": "半导体",
             "metric": "pe",
             "date": "2026-12-21",
-            "pe": 27.23,
+            "pe": 48.68,
             "pb": null,
-            "pePct": 6.85,
+            "pePct": 24.77,
             "pbPct": null,
-            "percentile": 6.85,
+            "percentile": 24.77,
             "dividendYieldPct": null,
             "roePct": null,
             "missing": false,
@@ -1924,7 +1924,7 @@
     ]
   },
   "dividend": {
-    "updatedAt": "2026-12-21T16:44:25.794Z",
+    "updatedAt": "2026-12-21T16:47:46.454Z",
     "asOf": "2026-12-21",
     "source": "东方财富",
     "tenYearYield": {
