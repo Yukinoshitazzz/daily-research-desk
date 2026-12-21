@@ -9,7 +9,7 @@
  *
  * 质量过滤（防止只有股息率的价值陷阱）：
  *   沪深主板、非ST、市值>=300亿、ROE>=6%、PE 0~25、PB 0~5、
- *   分红率约30~90%（约等于最新股息率×动态PE）、营收同比>=-20%、净利同比>=-30%。
+ *   分红率约25~90%（约等于最新股息率×动态PE）、营收同比>=-20%、净利同比>=-30%。
  * 质量过滤后按当前股息率从高到低取前20；PE/PB只用于筛选，不参与买点判断。
  */
 
@@ -40,7 +40,7 @@ const FILTERS = {
   minRoe: 6,
   maxPe: 25,
   maxPb: 5,
-  payoutMin: 30,
+  payoutMin: 25,
   payoutMax: 90,
   revenueGrowthMin: -20,
   profitGrowthMin: -30,
@@ -174,7 +174,7 @@ export async function fetchDividend({ referenceDate } = {}) {
 
   const targetStable = round(tenYear.value + 3.0, 1)
   const targetRisk = round(tenYear.value + 4.5, 1)
-  const selected = normalized.slice(0, FILTERS.top).map((item, index) => {
+  const toDividendItem = (item, rank) => {
     const stable = STABLE_INDUSTRIES.has(item.industry)
     const targetYield = stable ? targetStable : targetRisk
     const status =
@@ -184,7 +184,7 @@ export async function fetchDividend({ referenceDate } = {}) {
           ? 'near'
           : 'wait'
     return {
-      rank: index + 1,
+      rank,
       code: item.code,
       name: item.name,
       industry: item.industry || '—',
@@ -205,7 +205,15 @@ export async function fetchDividend({ referenceDate } = {}) {
       yieldSpread: round(item.currentYield - tenYear.value, 2),
       date: item.date,
     }
-  })
+  }
+  const selected = normalized.slice(0, FILTERS.top).map((item, index) => toDividendItem(item, index + 1))
+  const selectedCodes = new Set(selected.map((item) => item.code))
+  const largeBanks = normalized
+    .filter(
+      (item) => item.industry === '银行' && item.marketCap >= 5000e8 && !selectedCodes.has(item.code),
+    )
+    .slice(0, 12)
+    .map((item, index) => toDividendItem(item, index + 1))
 
   const dates = [
     ...normalized.map((item) => item.date).filter(Boolean),
@@ -228,7 +236,9 @@ export async function fetchDividend({ referenceDate } = {}) {
     filters: FILTERS,
     candidateCount: normalized.length,
     selectedCount: selected.length,
+    largeBankMinMarketCapYi: 5000,
     rule: '当前股息率是买点主指标；PE/PB只用于质量筛选；目标股息率=10年国债+风险补偿。',
     items: selected,
+    largeBanks,
   }
 }

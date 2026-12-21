@@ -972,3 +972,30 @@ body {
   font-size: 11px;
   line-height: 1.5;
 }
+
+.div-bank-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.div-bank-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 2px;
+}
+
+.div-bank-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.div-bank-head span {
+  color: var(--faint);
+  font-size: 11px;
+  white-space: nowrap;
+}

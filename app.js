@@ -775,15 +775,14 @@
     const targetRisk = data.targets && num(data.targets.risk) !== null
       ? formatNumber(data.targets.risk, 1) + '%'
       : '—'
-    const rows = items
-      .map((item) => {
-        const spread = num(item.yieldSpread)
-        const spreadText =
-          spread === null ? '—' : `${spread > 0 ? '+' : ''}${formatNumber(spread, 2)}pct`
-        const tierLabel = item.riskLabel || (item.riskTier === 'stable' ? '稳健红利' : '周期·成长')
-        const statusLabel = dividendStatusLabel(item.status)
-        const tierClass = item.riskTier === 'stable' ? 'stable' : 'risk'
-        return `<article class="div-row">
+    const renderRow = (item) => {
+      const spread = num(item.yieldSpread)
+      const spreadText =
+        spread === null ? '—' : `${spread > 0 ? '+' : ''}${formatNumber(spread, 2)}pct`
+      const tierLabel = item.riskLabel || (item.riskTier === 'stable' ? '稳健红利' : '周期·成长')
+      const statusLabel = dividendStatusLabel(item.status)
+      const tierClass = item.riskTier === 'stable' ? 'stable' : 'risk'
+      return `<article class="div-row">
           <div class="div-rank">${escapeHtml(item.rank)}</div>
           <div class="div-main">
             <div class="div-head">
@@ -803,13 +802,15 @@
             <div class="div-quality">ROE ${formatNumber(item.roe, 1)}% · 分红率 ${formatNumber(item.payout, 1)}% · PE ${formatNumber(item.pe, 1)} · PB ${formatNumber(item.pb, 2)}</div>
           </div>
         </article>`
-      })
-      .join('')
+    }
+    const rows = items.map(renderRow).join('')
+    const largeBanks = Array.isArray(data.largeBanks) ? data.largeBanks : []
+    const bankRows = largeBanks.map(renderRow).join('')
     return `<div class="div-page">
       <section class="card div-intro">
         <div class="thermo-kicker">红利研究</div>
         <h2>红利观察池</h2>
-        <p class="desc">按当前股息率从高到低排名；买入目标 = 10年国债 + 风险补偿。数据来自东方财富，截至 ${escapeHtml(data.asOf || '—')}。</p>
+        <p class="desc">按当前股息率从高到低排名；买入目标 = 10年国债 + 风险补偿，10年国债每次更新时目标线一起重算。数据来自东方财富，截至 ${escapeHtml(data.asOf || '—')}。</p>
         <div class="div-targets">
           <span class="div-target-chip">10年国债 ${tenYear}</span>
           <span class="div-target-chip">稳健红利 ≥ ${targetStable}</span>
@@ -820,10 +821,18 @@
           <span class="div-status-chip near">接近 ${counts.near}</span>
           <span class="div-status-chip wait">等待 ${counts.wait}</span>
         </div>
-        <p class="desc">${formatNumber(data.candidateCount, 0)} 只通过质量过滤，展示股息率前 ${items.length} 只。筛选：沪深主板、非ST、市值≥300亿、ROE≥6%、PE≤25、PB≤5、分红率30–90%、营收增速≥-20%、净利增速≥-30%。</p>
+        <p class="desc">${formatNumber(data.candidateCount, 0)} 只通过质量过滤，展示股息率前 ${items.length} 只；另有大型银行补充（市值≥5000亿，未进前20的自动纳入）。筛选：沪深主板、非ST、市值≥300亿、ROE≥6%、PE≤25、PB≤5、分红率25–90%、营收增速≥-20%、净利增速≥-30%。</p>
         <p class="desc">买点只看股息率，不看 PE/PB 历史分位；PE/PB 只用于筛选公司。当前股息率≥目标=可买入，差0.5个百分点内=接近，其余=等待。分红率≈当前股息率×动态PE；买入价上限假设分红不变。</p>
       </section>
       <div class="div-list">${rows}</div>
+      ${largeBanks.length > 0 ? `<div class="div-bank-section">
+        <div class="div-bank-head">
+          <h3>大型银行补充</h3>
+          <span>${largeBanks.length} 只 · 按股息率排序</span>
+        </div>
+        <p class="desc">银行中市值≥5000亿、通过质量过滤但因当前股息率未进前20的自动放在这里；工行、农行等大行不会被质量过滤漏掉。</p>
+        <div class="div-list">${bankRows}</div>
+      </div>` : ''}
       <p class="thermo-source">数据来源：东方财富；10年国债收益率来自东方财富。仅作数据整理，不构成投资建议。</p>
     </div>`
   }
