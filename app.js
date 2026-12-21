@@ -636,11 +636,19 @@
     const pbText = num(item.pb) !== null && num(item.pb) > 0 ? formatNumber(item.pb, 2) : '—'
     const yieldText =
       num(item.dividendYieldPct) !== null ? `${formatNumber(item.dividendYieldPct, 2)}%` : '—'
-    const mainParts =
-      item.metric === 'pb' ? [`PB ${pbText}`, `PE ${peText}`] : [`PE ${peText}`, `PB ${pbText}`]
+    const metricParts = []
+    if (item.metric === 'pb') {
+      if (pbText !== '—') metricParts.push(`PB ${pbText}`)
+      if (peText !== '—') metricParts.push(`PE ${peText}`)
+    } else {
+      if (peText !== '—') metricParts.push(`PE ${peText}`)
+      if (pbText !== '—') metricParts.push(`PB ${pbText}`)
+    }
     const footer = missing
       ? `<div class="thermo-card-foot"><span>—</span></div>`
-      : `<div class="thermo-card-foot"><span>${escapeHtml(mainParts.join(' | '))}</span><span class="thermo-foot-yield">股息 ${escapeHtml(yieldText)}</span></div>`
+      : `<div class="thermo-card-foot"><span>${escapeHtml(metricParts.join(' | '))}</span>${
+          yieldText !== '—' ? `<span class="thermo-foot-yield">股息 ${escapeHtml(yieldText)}</span>` : ''
+        }</div>`
     return `<article class="thermo-card">
       <div class="thermo-card-head">
         <span class="thermo-name">${name}</span>
@@ -703,7 +711,7 @@
       <section class="card thermo-intro">
         <div class="thermo-kicker">每周估值温度计</div>
         <h2>估值温度计</h2>
-        <p class="desc">${validItems.length} 个指数 · PE/PB 历史分位 · 来源：${escapeHtml(thermo.source || '蛋卷基金（雪球）')} · 数据截至 ${escapeHtml(thermo.asOf || '—')} 收盘</p>
+        <p class="desc">${validItems.length} 个指数 · PE/PB 历史分位（科技主题为 PE 近5年） · 来源：${escapeHtml(thermo.source || '蛋卷基金（雪球）/ 中证指数')} · 数据截至 ${escapeHtml(thermo.asOf || '—')} 收盘</p>
         <div class="thermo-summary">
           <span class="thermo-zone thermo-zone-low">机会区 ${zoneCounts.low}</span>
           <span class="thermo-zone thermo-zone-mid">估值适中 ${zoneCounts.mid}</span>
@@ -719,9 +727,10 @@
           <span class="thermo-group-index">${thermoGroup + 1} / ${groups.length}</span>
         </div>
         <p class="desc">数据截至 ${escapeHtml(activeGroup.date || thermo.asOf || '—')} · 本页：机会区 ${groupCounts.low} · 估值适中 ${groupCounts.mid} · 偏高区 ${groupCounts.high}</p>
+        ${activeGroup.note ? `<p class="desc thermo-group-note">${escapeHtml(activeGroup.note)}</p>` : ''}
         <div class="thermo-grid">${cards}</div>
       </section>
-      <p class="thermo-source">数据来源：蛋卷基金（雪球）指数估值 · 仅作数据整理，不构成投资建议。</p>
+      <p class="thermo-source">数据来源：蛋卷基金（雪球）/ 中证指数 · 仅作数据整理，不构成投资建议。</p>
     </div>`
   }
 

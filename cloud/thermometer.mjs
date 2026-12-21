@@ -83,6 +83,35 @@ export const THERMOMETER_GROUPS = [
   },
 ]
 
+export const CSI_INDEX_PERF_API = 'https://www.csindex.com.cn/csindex-home/perf/index-perf'
+const CSI_HEADERS = {
+  'User-Agent': UA,
+  Referer: 'https://www.csindex.com.cn/',
+}
+
+/**
+ * 科技/AI 主题组。蛋卷的 63 个指数里没有 AI硬件、AI软件、机器人、云计算等主题，
+ * 这里改用中证指数官方行情接口里的 PE(TTM) 历史，自行计算近 5 年分位。
+ * 科技主题用 PE 而不是 PB：这些板块盈利波动大，PB/股息率也不一定有稳定口径；
+ * 该组数据源与其余 6 组不同，卡片上会注明。
+ */
+export const CSI_TECH_GROUP = {
+  key: 'tech-ai',
+  title: '七、科技与AI',
+  short: '科技与AI',
+  note: '中证指数官方 PE，近 5 年分位；只显示 PE，不含 PB/股息。算力/电子偏 AI 硬件，计算机/软件服务偏 AI 软件。',
+  items: [
+    { code: '930713', name: '人工智能' },
+    { code: '931688', name: '算力' },
+    { code: '930652', name: '电子' },
+    { code: '930651', name: '计算机' },
+    { code: '930601', name: '软件服务' },
+    { code: 'H30535', name: '互联网' },
+    { code: 'H30590', name: '机器人' },
+    { code: '930851', name: '云计算' },
+  ],
+}
+
 function toNumber(value) {
   if (value === null || value === undefined) return null
   const number = Number(value)
@@ -109,8 +138,106 @@ function resolveDate(mmdd, referenceDate) {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
+function csiDate(value) {
+  const match = /^(\d{4})(\d{2})(\d{2})$/.exec(String(value || '').trim())
+  return match ? `${match[1]}-${match[2]}-${match[3]}` : null
+}
+
+function missingCsiTechGroup(windowYears) {
+  return {
+    key: CSI_TECH_GROUP.key,
+    title: CSI_TECH_GROUP.title,
+    short: CSI_TECH_GROUP.short,
+    note: CSI_TECH_GROUP.note.replace('近 5 年', `近 ${windowYears} 年`),
+    date: null,
+    items: CSI_TECH_GROUP.items.map((spec) => ({
+      code: spec.code,
+      name: spec.name,
+      metric: 'pe',
+      missing: true,
+      source: 'csindex',
+      windowYears,
+    })),
+  }
+}
+
+async function fetchCsiTechGroup({ referenceDate, windowYears = 5, timeoutMs = 20000 } = {}) {
+  const referenceDateText = /^\d{4}-\d{2}-\d{2}$/.test(String(referenceDate || ''))
+    ? referenceDate
+    : new Date().toISOString().slice(0, 10)
+  const refYear = Number(referenceDateText.slice(0, 4))
+  const windowStart = `${refYear - windowYears}${referenceDateText.slice(4)}`
+  const fetchStart = `${refYear - windowYears - 1}0101`
+  const endDate = referenceDateText.replace(/-/g, '')
+  const items = []
+
+  for (const spec of CSI_TECH_GROUP.items) {
+    try {
+      const url = new URL(CSI_INDEX_PERF_API)
+      url.searchParams.set('indexCode', spec.code)
+      url.searchParams.set('startDate', fetchStart)
+      url.searchParams.set('endDate', endDate)
+      const response = await fetch(url, {
+        headers: CSI_HEADERS,
+        signal: AbortSignal.timeout(timeoutMs),
+      })
+      if (!response.ok) throw new Error(`csindex HTTP ${response.status}`)
+      const payload = await response.json()
+      const rows = (Array.isArray(payload.data) ? payload.data : [])
+        .map((row) => ({ date: csiDate(row.tradeDate), pe: toNumber(row.peg) }))
+        .filter((row) => row.date && row.pe !== null)
+        .sort((left, right) => left.date.localeCompare(right.date))
+      const latest = rows[rows.length - 1]
+      if (!latest || latest.date > referenceDateText || !(latest.pe > 0)) {
+        throw new Error('没有最新的有效 PE')
+      }
+      const history = rows
+        .filter((row) => row.date >= windowStart && row.date <= referenceDateText && row.pe > 0)
+        .map((row) => row.pe)
+      if (history.length < 120) throw new Error(`有效 PE 样本不足（${history.length}）`)
+      const percentile = round2((history.filter((value) => value <= latest.pe).length / history.length) * 100)
+      items.push({
+        code: spec.code,
+        name: spec.name,
+        metric: 'pe',
+        date: latest.date,
+        pe: round2(latest.pe),
+        pb: null,
+        pePct: percentile,
+        pbPct: null,
+        percentile,
+        dividendYieldPct: null,
+        roePct: null,
+        missing: false,
+        source: 'csindex',
+        windowYears,
+      })
+    } catch {
+      items.push({
+        code: spec.code,
+        name: spec.name,
+        metric: 'pe',
+        missing: true,
+        source: 'csindex',
+        windowYears,
+      })
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150))
+  }
+
+  const dates = items.map((item) => item.date).filter(Boolean).sort()
+  return {
+    key: CSI_TECH_GROUP.key,
+    title: CSI_TECH_GROUP.title,
+    short: CSI_TECH_GROUP.short,
+    note: CSI_TECH_GROUP.note.replace('近 5 年', `近 ${windowYears} 年`),
+    date: dates.length ? dates[dates.length - 1] : null,
+    items,
+  }
+}
+
 /**
- * 抓取并整理 24 个指数。抓取失败时抛错，由调用方保留旧数据。
+ * 抓取并整理 24 个蛋卷指数 + 8 个中证科技主题指数。蛋卷抓取失败时抛错，由调用方保留旧数据。
  */
 export async function fetchThermometer({ referenceDate, timeoutMs = 20000 } = {}) {
   const response = await fetch(THERMOMETER_API, {
@@ -189,12 +316,21 @@ export async function fetchThermometer({ referenceDate, timeoutMs = 20000 } = {}
     })
   }
 
+  let techGroup
+  try {
+    techGroup = await fetchCsiTechGroup({ referenceDate, windowYears: 5, timeoutMs })
+  } catch {
+    techGroup = missingCsiTechGroup(5)
+  }
+  groups.push(techGroup)
+  for (const item of techGroup.items) allItems.push({ ...item, group: techGroup.key })
+
   const dates = allItems.map((item) => item.date).filter(Boolean).sort()
   return {
     updatedAt: new Date().toISOString(),
     asOf: dates.length ? dates[dates.length - 1] : null,
     referenceDate: referenceDate || null,
-    source: '蛋卷基金（雪球）',
+    source: '蛋卷基金（雪球）/ 中证指数',
     sourceUrl: THERMOMETER_API,
     rule: 'PE/PB 历史分位：<30% 机会区，30–70% 估值适中，>70% 偏高区',
     groups,
