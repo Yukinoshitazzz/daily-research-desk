@@ -67,7 +67,7 @@ const SCREEN_FIELDS = [
   'MAX_TRADE_DATE',
 ]
 
-const SCREEN_FILTER = '(MARKET in ("上交所主板","深交所主板","深交所创业板"))(NEW_PRICE>0)'
+const SCREEN_FILTER = '(MARKET in ("上交所主板","深交所主板"))(NEW_PRICE>0)'
 const SCREEN_PAGE_SIZE = 200
 const QUOTE_BATCH_SIZE = 50
 const MIN_BARS = 60
@@ -869,7 +869,7 @@ async function computeDailyFocus(config) {
   const draft = rows
     .map((row) => {
       const code = normalizeCode(row.SECURITY_CODE)
-      if (!isAShareCode(code)) return null
+      if (!isMainBoardCode(code)) return null
       return {
         code,
         name: cleanText(row.SECURITY_NAME_ABBR) || code,

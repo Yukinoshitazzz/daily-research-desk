@@ -565,7 +565,7 @@
       indexSection(),
       poolSection({
         title: '优质股票池',
-        desc: '原多因子筛选，最多 20 只，按综合分排序；只在沪深300站上 MA60 时发出买入提醒。页面显示买点条件、估值分位和距一年高点，仅作研究参考。',
+        desc: '沪深主板原多因子筛选，最多 20 只，按综合分排序；只在沪深300站上 MA60 时发出买入提醒。页面显示买点条件、估值分位和距一年高点，仅作研究参考。',
         meta: [
           focus.tradeDate ? `最新选股日 ${focus.tradeDate}` : null,
           switchBadge(focus.marketSwitch),
