@@ -66,6 +66,21 @@ const STABLE_INDUSTRIES = new Set([
   '文娱用品',
 ])
 
+// 主排名之外、市场认知度高的红利蓝筹观察名单（数据和质量过滤仍是动态的）。
+// 名单只负责“别让这些公司从页面上消失”，是否展示仍取决于它们当天是否能通过质量过滤。
+const CORE_DIVIDEND_WATCHLIST = new Set([
+  '601088', // 中国神华
+  '600900', // 长江电力
+  '600941', // 中国移动
+  '600938', // 中国海油
+  '601857', // 中国石油
+  '601225', // 陕西煤业
+  '000858', // 五粮液
+  '601318', // 中国平安
+  '000333', // 美的集团
+  '000651', // 格力电器
+])
+
 function toNumber(value) {
   if (value === null || value === undefined || value === '') return null
   const number = Number(value)
@@ -208,11 +223,14 @@ export async function fetchDividend({ referenceDate } = {}) {
   }
   const selected = normalized.slice(0, FILTERS.top).map((item, index) => toDividendItem(item, index + 1))
   const selectedCodes = new Set(selected.map((item) => item.code))
-  const largeBanks = normalized
+  const coreDividend = normalized
     .filter(
-      (item) => item.industry === '银行' && item.marketCap >= 5000e8 && !selectedCodes.has(item.code),
+      (item) =>
+        !selectedCodes.has(item.code) &&
+        ((item.industry === '银行' && item.marketCap >= 5000e8) ||
+          CORE_DIVIDEND_WATCHLIST.has(item.code)),
     )
-    .slice(0, 12)
+    .slice(0, 30)
     .map((item, index) => toDividendItem(item, index + 1))
 
   const dates = [
@@ -237,8 +255,9 @@ export async function fetchDividend({ referenceDate } = {}) {
     candidateCount: normalized.length,
     selectedCount: selected.length,
     largeBankMinMarketCapYi: 5000,
+    coreWatchlist: [...CORE_DIVIDEND_WATCHLIST],
     rule: '当前股息率是买点主指标；PE/PB只用于质量筛选；目标股息率=10年国债+风险补偿。',
     items: selected,
-    largeBanks,
+    coreDividend,
   }
 }

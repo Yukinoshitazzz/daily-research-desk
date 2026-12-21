@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "asOf": "2026-12-21T16:57:00.981Z",
+  "asOf": "2026-12-21T17:10:57.094Z",
   "today": "2026-12-22",
   "dataDate": "2026-12-21",
   "warnings": [],
@@ -1393,7 +1393,7 @@
     "holdings": []
   },
   "thermometer": {
-    "updatedAt": "2026-12-21T16:57:06.788Z",
+    "updatedAt": "2026-12-21T17:10:59.953Z",
     "asOf": "2026-12-21",
     "referenceDate": "2026-12-22",
     "source": "蛋卷基金（雪球）/ 中证指数",
@@ -1924,7 +1924,7 @@
     ]
   },
   "dividend": {
-    "updatedAt": "2026-12-21T16:57:09.176Z",
+    "updatedAt": "2026-12-21T17:11:00.340Z",
     "asOf": "2026-12-21",
     "source": "东方财富",
     "tenYearYield": {
@@ -1951,6 +1951,18 @@
     "candidateCount": 139,
     "selectedCount": 20,
     "largeBankMinMarketCapYi": 5000,
+    "coreWatchlist": [
+      "601088",
+      "600900",
+      "600941",
+      "600938",
+      "601857",
+      "601225",
+      "000858",
+      "601318",
+      "000333",
+      "000651"
+    ],
     "rule": "当前股息率是买点主指标；PE/PB只用于质量筛选；目标股息率=10年国债+风险补偿。",
     "items": [
       {
@@ -2394,9 +2406,53 @@
         "date": "2026-12-21"
       }
     ],
-    "largeBanks": [
+    "coreDividend": [
       {
         "rank": 1,
+        "code": "600941",
+        "name": "中国移动",
+        "industry": "通信运营",
+        "price": 103.78,
+        "currentYield": 4.53,
+        "targetYield": 4.5,
+        "buyPrice": 104.59,
+        "status": "buy",
+        "riskTier": "stable",
+        "riskLabel": "稳健红利",
+        "payout": 79.9,
+        "roe": 7.5,
+        "pe": 17.61,
+        "pb": 1.61,
+        "marketCapYi": 22528,
+        "revenueGrowth": -1.8,
+        "profitGrowth": -7.9,
+        "yieldSpread": 3.02,
+        "date": "2026-12-21"
+      },
+      {
+        "rank": 2,
+        "code": "600938",
+        "name": "中国海油",
+        "industry": "石油天然气",
+        "price": 29.68,
+        "currentYield": 4.35,
+        "targetYield": 6,
+        "buyPrice": 21.53,
+        "status": "wait",
+        "riskTier": "risk",
+        "riskLabel": "周期·成长",
+        "payout": 44.1,
+        "roe": 14.1,
+        "pe": 10.13,
+        "pb": 1.66,
+        "marketCapYi": 14107,
+        "revenueGrowth": 13.8,
+        "profitGrowth": 16.8,
+        "yieldSpread": 2.84,
+        "date": "2026-12-21"
+      },
+      {
+        "rank": 3,
         "code": "601998",
         "name": "中信银行",
         "industry": "银行",
@@ -2418,7 +2474,29 @@
         "date": "2026-12-21"
       },
       {
-        "rank": 2,
+        "rank": 4,
+        "code": "601857",
+        "name": "中国石油",
+        "industry": "石油天然气",
+        "price": 12.29,
+        "currentYield": 4.15,
+        "targetYield": 6,
+        "buyPrice": 8.5,
+        "status": "wait",
+        "riskTier": "risk",
+        "riskLabel": "周期·成长",
+        "payout": 50.4,
+        "roe": 9.4,
+        "pe": 12.14,
+        "pb": 1.38,
+        "marketCapYi": 22493,
+        "revenueGrowth": 7,
+        "profitGrowth": 21.9,
+        "yieldSpread": 2.63,
+        "date": "2026-12-21"
+      },
+      {
+        "rank": 5,
         "code": "601658",
         "name": "邮储银行",
         "industry": "银行",
@@ -2440,7 +2518,29 @@
         "date": "2026-12-21"
       },
       {
-        "rank": 3,
+        "rank": 6,
+        "code": "601088",
+        "name": "中国神华",
+        "industry": "煤炭",
+        "price": 50.15,
+        "currentYield": 3.98,
+        "targetYield": 6,
+        "buyPrice": 33.23,
+        "status": "wait",
+        "riskTier": "risk",
+        "riskLabel": "周期·成长",
+        "payout": 80,
+        "roe": 8.8,
+        "pe": 20.13,
+        "pb": 2.47,
+        "marketCapYi": 10966,
+        "revenueGrowth": 9,
+        "profitGrowth": 3.8,
+        "yieldSpread": 2.46,
+        "date": "2026-12-21"
+      },
+      {
+        "rank": 7,
         "code": "601328",
         "name": "交通银行",
         "industry": "银行",
@@ -2462,7 +2562,7 @@
         "date": "2026-12-21"
       },
       {
-        "rank": 4,
+        "rank": 8,
         "code": "601398",
         "name": "工商银行",
         "industry": "银行",
@@ -2484,7 +2584,7 @@
         "date": "2026-12-21"
       },
       {
-        "rank": 5,
+        "rank": 9,
         "code": "601288",
         "name": "农业银行",
         "industry": "银行",
@@ -2506,7 +2606,7 @@
         "date": "2026-12-21"
       },
       {
-        "rank": 6,
+        "rank": 10,
         "code": "601939",
         "name": "建设银行",
         "industry": "银行",
@@ -2528,7 +2628,7 @@
         "date": "2026-12-21"
       },
       {
-        "rank": 7,
+        "rank": 11,
         "code": "601988",
         "name": "中国银行",
         "industry": "银行",
@@ -2547,6 +2647,72 @@
         "revenueGrowth": 7.2,
         "profitGrowth": 5.5,
         "yieldSpread": 1.98,
+        "date": "2026-12-21"
+      },
+      {
+        "rank": 12,
+        "code": "000858",
+        "name": "五粮液",
+        "industry": "饮料",
+        "price": 75.12,
+        "currentYield": 3.43,
+        "targetYield": 4.5,
+        "buyPrice": 57.29,
+        "status": "wait",
+        "riskTier": "stable",
+        "riskLabel": "稳健红利",
+        "payout": 82.1,
+        "roe": 8.1,
+        "pe": 23.92,
+        "pb": 2.46,
+        "marketCapYi": 2916,
+        "revenueGrowth": 7.2,
+        "profitGrowth": 50,
+        "yieldSpread": 1.92,
+        "date": "2026-12-21"
+      },
+      {
+        "rank": 13,
+        "code": "601225",
+        "name": "陕西煤业",
+        "industry": "煤炭",
+        "price": 28.79,
+        "currentYield": 3.36,
+        "targetYield": 6,
+        "buyPrice": 16.12,
+        "status": "wait",
+        "riskTier": "risk",
+        "riskLabel": "周期·成长",
+        "payout": 44.4,
+        "roe": 16.7,
+        "pe": 13.22,
+        "pb": 2.6,
+        "marketCapYi": 2791,
+        "revenueGrowth": 4,
+        "profitGrowth": 34.2,
+        "yieldSpread": 1.84,
+        "date": "2026-12-21"
+      },
+      {
+        "rank": 14,
+        "code": "600900",
+        "name": "长江电力",
+        "industry": "电力",
+        "price": 30.07,
+        "currentYield": 2.63,
+        "targetYield": 4.5,
+        "buyPrice": 17.56,
+        "status": "wait",
+        "riskTier": "stable",
+        "riskLabel": "稳健红利",
+        "payout": 59.2,
+        "roe": 11.7,
+        "pe": 22.53,
+        "pb": 3.22,
+        "marketCapYi": 7358,
+        "revenueGrowth": -4.1,
+        "profitGrowth": -6.6,
+        "yieldSpread": 1.11,
         "date": "2026-12-21"
       }
     ]

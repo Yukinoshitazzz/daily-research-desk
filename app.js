@@ -804,8 +804,8 @@
         </article>`
     }
     const rows = items.map(renderRow).join('')
-    const largeBanks = Array.isArray(data.largeBanks) ? data.largeBanks : []
-    const bankRows = largeBanks.map(renderRow).join('')
+    const coreDividend = Array.isArray(data.coreDividend) ? data.coreDividend : []
+    const coreRows = coreDividend.map(renderRow).join('')
     return `<div class="div-page">
       <section class="card div-intro">
         <div class="thermo-kicker">红利研究</div>
@@ -821,17 +821,17 @@
           <span class="div-status-chip near">接近 ${counts.near}</span>
           <span class="div-status-chip wait">等待 ${counts.wait}</span>
         </div>
-        <p class="desc">${formatNumber(data.candidateCount, 0)} 只通过质量过滤，展示股息率前 ${items.length} 只；另有大型银行补充（市值≥5000亿，未进前20的自动纳入）。筛选：沪深主板、非ST、市值≥300亿、ROE≥6%、PE≤25、PB≤5、分红率25–90%、营收增速≥-20%、净利增速≥-30%。</p>
+        <p class="desc">${formatNumber(data.candidateCount, 0)} 只通过质量过滤，展示股息率前 ${items.length} 只；另有核心红利补充（大型银行 + 知名红利蓝筹，通过质量过滤但未进前20的自动纳入）。筛选：沪深主板、非ST、市值≥300亿、ROE≥6%、PE≤25、PB≤5、分红率25–90%、营收增速≥-20%、净利增速≥-30%。</p>
         <p class="desc">买点只看股息率，不看 PE/PB 历史分位；PE/PB 只用于筛选公司。当前股息率≥目标=可买入，差0.5个百分点内=接近，其余=等待。分红率≈当前股息率×动态PE；买入价上限假设分红不变。</p>
       </section>
       <div class="div-list">${rows}</div>
-      ${largeBanks.length > 0 ? `<div class="div-bank-section">
+      ${coreDividend.length > 0 ? `<div class="div-bank-section">
         <div class="div-bank-head">
-          <h3>大型银行补充</h3>
-          <span>${largeBanks.length} 只 · 按股息率排序</span>
+          <h3>核心红利补充</h3>
+          <span>${coreDividend.length} 只 · 按股息率排序</span>
         </div>
-        <p class="desc">银行中市值≥5000亿、通过质量过滤但因当前股息率未进前20的自动放在这里；工行、农行等大行不会被质量过滤漏掉。</p>
-        <div class="div-list">${bankRows}</div>
+        <p class="desc">大型银行（市值≥5000亿）和知名红利蓝筹（神华、长电、移动、海油、石油、陕煤、五粮液、平安、美的、格力等）通过质量过滤但因当前股息率未进前20的自动放在这里；知名蓝筹是关注名单，数据和状态仍实时重算。</p>
+        <div class="div-list">${coreRows}</div>
       </div>` : ''}
       <p class="thermo-source">数据来源：东方财富；10年国债收益率来自东方财富。仅作数据整理，不构成投资建议。</p>
     </div>`
