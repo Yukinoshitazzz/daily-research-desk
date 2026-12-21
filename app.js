@@ -821,7 +821,7 @@
           <span class="div-status-chip wait">等待 ${counts.wait}</span>
         </div>
         <p class="desc">${formatNumber(data.candidateCount, 0)} 只通过质量过滤，展示股息率前 ${items.length} 只。筛选：沪深主板、非ST、市值≥300亿、ROE≥6%、PE≤25、PB≤5、分红率30–90%、营收增速≥-20%、净利增速≥-30%。</p>
-        <p class="desc">买点只看股息率，不看 PE/PB 历史分位；PE/PB 只用于筛选公司。买入价上限按当前分红不变估算。</p>
+        <p class="desc">买点只看股息率，不看 PE/PB 历史分位；PE/PB 只用于筛选公司。当前股息率≥目标=可买入，差0.5个百分点内=接近，其余=等待。分红率≈当前股息率×动态PE；买入价上限假设分红不变。</p>
       </section>
       <div class="div-list">${rows}</div>
       <p class="thermo-source">数据来源：东方财富；10年国债收益率来自东方财富。仅作数据整理，不构成投资建议。</p>
