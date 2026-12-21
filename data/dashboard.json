@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "asOf": "2026-12-21T00:33:39.821Z",
+  "asOf": "2026-12-21T15:58:07.953Z",
   "today": "2026-12-21",
   "dataDate": "2026-12-18",
   "warnings": [],
@@ -1399,5 +1399,399 @@
       "entries": []
     },
     "holdings": []
+  },
+  "thermometer": {
+    "updatedAt": "2026-12-21T15:58:08.151Z",
+    "asOf": "2026-12-21",
+    "referenceDate": "2026-12-21",
+    "source": "蛋卷基金（雪球）",
+    "sourceUrl": "https://danjuanfunds.com/djapi/index_eva/dj",
+    "rule": "PE/PB 历史分位：<30% 机会区，30–70% 估值适中，>70% 偏高区",
+    "groups": [
+      {
+        "key": "a-core",
+        "title": "一、A股核心宽基",
+        "short": "A股核心宽基",
+        "date": "2026-12-21",
+        "items": [
+          {
+            "code": "SH000300",
+            "name": "沪深300",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 13.14,
+            "pb": 1.36,
+            "pePct": 57.84,
+            "pbPct": 28.6,
+            "percentile": 57.84,
+            "dividendYieldPct": 2.8,
+            "roePct": 10.38,
+            "missing": false
+          },
+          {
+            "code": "SH000905",
+            "name": "中证500",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 26.07,
+            "pb": 1.92,
+            "pePct": 51.08,
+            "pbPct": 49.44,
+            "percentile": 51.08,
+            "dividendYieldPct": 1.8,
+            "roePct": 7.36,
+            "missing": false
+          },
+          {
+            "code": "SH000852",
+            "name": "中证1000",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 36.3,
+            "pb": 1.96,
+            "pePct": 38.52,
+            "pbPct": 12,
+            "percentile": 38.52,
+            "dividendYieldPct": 1.32,
+            "roePct": 5.4,
+            "missing": false
+          },
+          {
+            "code": "SZ399006",
+            "name": "创业板指",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 27.34,
+            "pb": 3.92,
+            "pePct": 6.32,
+            "pbPct": 18.68,
+            "percentile": 6.32,
+            "dividendYieldPct": 1.3,
+            "roePct": 14.33,
+            "missing": false
+          }
+        ]
+      },
+      {
+        "key": "a-double",
+        "title": "二、大盘与双创宽基",
+        "short": "大盘与双创",
+        "date": "2026-12-21",
+        "items": [
+          {
+            "code": "SH000016",
+            "name": "上证50",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 11.78,
+            "pb": 1.28,
+            "pePct": 85.72,
+            "pbPct": 67.92,
+            "percentile": 85.72,
+            "dividendYieldPct": 3.24,
+            "roePct": 10.83,
+            "missing": false
+          },
+          {
+            "code": "SH000903",
+            "name": "中证100",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 14.96,
+            "pb": 1.77,
+            "pePct": 81.12,
+            "pbPct": 87.2,
+            "percentile": 81.12,
+            "dividendYieldPct": 2.77,
+            "roePct": 11.81,
+            "missing": false
+          },
+          {
+            "code": "SZ399330",
+            "name": "深证100",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 17.66,
+            "pb": 2.44,
+            "pePct": 8.32,
+            "pbPct": 17.64,
+            "percentile": 8.32,
+            "dividendYieldPct": 2.09,
+            "roePct": 13.8,
+            "missing": false
+          },
+          {
+            "code": "SH000688",
+            "name": "科创50",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 43.54,
+            "pb": 7.56,
+            "pePct": 22.95,
+            "pbPct": 88.11,
+            "percentile": 22.95,
+            "dividendYieldPct": 0.16,
+            "roePct": 17.37,
+            "missing": false
+          }
+        ]
+      },
+      {
+        "key": "hk-us",
+        "title": "三、港美核心宽基",
+        "short": "港美核心",
+        "date": "2026-12-21",
+        "items": [
+          {
+            "code": "SP500",
+            "name": "标普500",
+            "metric": "pe",
+            "date": "2026-12-18",
+            "pe": 22.14,
+            "pb": 5.06,
+            "pePct": 21.24,
+            "pbPct": 82.48,
+            "percentile": 21.24,
+            "dividendYieldPct": 1.12,
+            "roePct": 22.86,
+            "missing": false
+          },
+          {
+            "code": "NDX",
+            "name": "纳指100",
+            "metric": "pe",
+            "date": "2026-12-18",
+            "pe": 25.07,
+            "pb": 7.93,
+            "pePct": 12.84,
+            "pbPct": 54.68,
+            "percentile": 12.84,
+            "dividendYieldPct": 0.53,
+            "roePct": 31.62,
+            "missing": false
+          },
+          {
+            "code": "HKHSI",
+            "name": "恒生指数",
+            "metric": "pe",
+            "date": "2026-12-18",
+            "pe": 9.95,
+            "pb": 1,
+            "pePct": 35.4,
+            "pbPct": 30.6,
+            "percentile": 35.4,
+            "dividendYieldPct": 3.76,
+            "roePct": 10.08,
+            "missing": false
+          },
+          {
+            "code": "HKHSTECH",
+            "name": "恒生科技",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 17.51,
+            "pb": 2.03,
+            "pePct": 4.05,
+            "pbPct": 4.69,
+            "percentile": 4.05,
+            "dividendYieldPct": 1.3,
+            "roePct": 11.61,
+            "missing": false
+          }
+        ]
+      },
+      {
+        "key": "dividend",
+        "title": "四、红利与低波策略",
+        "short": "红利低波",
+        "date": "2026-12-21",
+        "items": [
+          {
+            "code": "SH000922",
+            "name": "中证红利",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 8.91,
+            "pb": 0.87,
+            "pePct": 83.64,
+            "pbPct": 55.48,
+            "percentile": 83.64,
+            "dividendYieldPct": 4.32,
+            "roePct": 9.77,
+            "missing": false
+          },
+          {
+            "code": "CSIH30269",
+            "name": "红利低波",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 8.91,
+            "pb": 0.86,
+            "pePct": 78.64,
+            "pbPct": 59.2,
+            "percentile": 78.64,
+            "dividendYieldPct": 4.68,
+            "roePct": 9.61,
+            "missing": false
+          },
+          {
+            "code": "SH000015",
+            "name": "上证红利",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 9.15,
+            "pb": 0.89,
+            "pePct": 97.12,
+            "pbPct": 65.84,
+            "percentile": 97.12,
+            "dividendYieldPct": 4.35,
+            "roePct": 9.67,
+            "missing": false
+          },
+          {
+            "code": "CSIH30094",
+            "name": "消费红利",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 22.83,
+            "pb": 3.99,
+            "pePct": 28.04,
+            "pbPct": 11.24,
+            "percentile": 28.04,
+            "dividendYieldPct": 3.7,
+            "roePct": 17.49,
+            "missing": false
+          }
+        ]
+      },
+      {
+        "key": "finance-cycle",
+        "title": "五、金融与周期（PB）",
+        "short": "金融与周期",
+        "date": "2026-12-21",
+        "items": [
+          {
+            "code": "SZ399986",
+            "name": "中证银行",
+            "metric": "pb",
+            "date": "2026-12-21",
+            "pe": 7.57,
+            "pb": 0.72,
+            "pePct": 95.96,
+            "pbPct": 53.64,
+            "percentile": 53.64,
+            "dividendYieldPct": 4.21,
+            "roePct": 9.52,
+            "missing": false
+          },
+          {
+            "code": "SZ399975",
+            "name": "证券公司",
+            "metric": "pb",
+            "date": "2026-12-21",
+            "pe": 11.78,
+            "pb": 1.1,
+            "pePct": 0.72,
+            "pbPct": 1,
+            "percentile": 1,
+            "dividendYieldPct": 2.46,
+            "roePct": 9.29,
+            "missing": false
+          },
+          {
+            "code": "SZ399393",
+            "name": "国证地产",
+            "metric": "pb",
+            "date": "2026-12-21",
+            "pe": 0,
+            "pb": 0.74,
+            "pePct": null,
+            "pbPct": 9.84,
+            "percentile": 9.84,
+            "dividendYieldPct": 1.51,
+            "roePct": 0,
+            "missing": false
+          },
+          {
+            "code": "SZ399998",
+            "name": "中证煤炭",
+            "metric": "pb",
+            "date": "2026-12-21",
+            "pe": 18.01,
+            "pb": 1.84,
+            "pePct": 84.48,
+            "pbPct": 97.56,
+            "percentile": 97.56,
+            "dividendYieldPct": 3.13,
+            "roePct": 10.19,
+            "missing": false
+          }
+        ]
+      },
+      {
+        "key": "consumer-tech",
+        "title": "六、消费医疗与科技",
+        "short": "消费医疗科技",
+        "date": "2026-12-21",
+        "items": [
+          {
+            "code": "SZ399997",
+            "name": "中证白酒",
+            "metric": "pb",
+            "date": "2026-12-21",
+            "pe": 23.64,
+            "pb": 4.67,
+            "pePct": 29.92,
+            "pbPct": 10.84,
+            "percentile": 10.84,
+            "dividendYieldPct": 3.71,
+            "roePct": 19.77,
+            "missing": false
+          },
+          {
+            "code": "SZ399989",
+            "name": "中证医疗",
+            "metric": "pb",
+            "date": "2026-12-21",
+            "pe": 27.87,
+            "pb": 3.44,
+            "pePct": 12.84,
+            "pbPct": 13.4,
+            "percentile": 13.4,
+            "dividendYieldPct": 1.46,
+            "roePct": 12.35,
+            "missing": false
+          },
+          {
+            "code": "SZ399417",
+            "name": "新能源车",
+            "metric": "pb",
+            "date": "2026-12-21",
+            "pe": 16.91,
+            "pb": 2.41,
+            "pePct": 7.92,
+            "pbPct": 20.8,
+            "percentile": 20.8,
+            "dividendYieldPct": 1.99,
+            "roePct": 14.24,
+            "missing": false
+          },
+          {
+            "code": "CSIH30533",
+            "name": "中概互联50",
+            "metric": "pe",
+            "date": "2026-12-21",
+            "pe": 13.36,
+            "pb": 1.63,
+            "pePct": 0.84,
+            "pbPct": 0.56,
+            "percentile": 0.84,
+            "dividendYieldPct": 1.34,
+            "roePct": 12.19,
+            "missing": false
+          }
+        ]
+      }
+    ]
   }
 }

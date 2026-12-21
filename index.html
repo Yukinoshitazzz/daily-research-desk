@@ -14,22 +14,28 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icons/icon-180.png" />
     <link rel="icon" type="image/png" href="./icons/icon-192.png" />
-    <link rel="stylesheet" href="./style.css?v=20261221h" />
+    <link rel="stylesheet" href="./style.css?v=20261221i" />
   </head>
   <body>
     <div class="app">
       <header class="topbar">
-        <div class="topbar-text">
-          <h1>每日投研台</h1>
-          <p id="updated">正在载入…</p>
+        <div class="topbar-top">
+          <div class="topbar-text">
+            <h1>每日投研台</h1>
+            <p id="updated">正在载入…</p>
+          </div>
+          <button id="refresh" type="button" class="refresh" aria-label="刷新数据">刷新</button>
         </div>
-        <button id="refresh" type="button" class="refresh" aria-label="刷新数据">刷新</button>
+        <nav id="tabs" class="tabs" role="tablist" aria-label="页面切换">
+          <button type="button" class="tab is-active" data-tab="desk" role="tab" aria-selected="true">投研台</button>
+          <button type="button" class="tab" data-tab="thermometer" role="tab" aria-selected="false">温度计</button>
+        </nav>
       </header>
       <main id="content" class="content">
         <div class="loading">正在载入…</div>
       </main>
       <footer class="footnote">仅供研究参考，不构成投资建议。</footer>
     </div>
-    <script src="./app.js?v=20261221h"></script>
+    <script src="./app.js?v=20261221i"></script>
   </body>
 </html>

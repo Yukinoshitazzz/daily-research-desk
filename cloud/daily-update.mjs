@@ -16,6 +16,7 @@ import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applyFocusTransition, computeDailyFocus, readConfig } from './monitor.mjs'
+import { fetchThermometer } from './thermometer.mjs'
 
 const DIR = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(DIR, '..')
@@ -326,6 +327,18 @@ async function main() {
   }
 
   const dashboard = buildDashboard(state, today, warnings)
+  try {
+    dashboard.thermometer = await fetchThermometer({ referenceDate: today })
+  } catch (error) {
+    warnings.push('thermometer-update-failed')
+    console.error(`估值温度计更新失败：${error && error.message ? error.message : error}`)
+    try {
+      const previous = JSON.parse((await readFile(DASHBOARD_PATH, 'utf8')).replace(/^\uFEFF/, ''))
+      if (previous && previous.thermometer) dashboard.thermometer = previous.thermometer
+    } catch {
+      /* keep dashboard without thermometer when no previous data is available */
+    }
+  }
   await writeFile(DASHBOARD_PATH, JSON.stringify(dashboard, null, 2) + '\n', 'utf8')
   console.log(
     `页面数据已生成：优质 ${dashboard.monitor.focus.picks.length} 只，起爆 ${dashboard.monitor.breakout.entries.length} 只，ETF ${dashboard.monitor.etf.entries.length} 只，持仓 ${dashboard.monitor.holdings.length} 只`,

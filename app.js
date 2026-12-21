@@ -3,6 +3,8 @@
 
   const CACHE_KEY = 'daily-desk-dashboard-v1'
   const DISCOVERY_CACHE_KEY = 'daily-desk-discoveries-v1'
+  const TAB_KEY = 'daily-desk-tab-v1'
+  const THERMO_GROUP_KEY = 'daily-desk-thermo-group-v1'
   const QUOTE_INTERVAL_MS = 30 * 1000
   const DASHBOARD_INTERVAL_MS = 5 * 60 * 1000
 
@@ -33,9 +35,25 @@
     lastQuotesAt: null,
   }
 
+  let activeTab = 'desk'
+  try {
+    const storedTab = localStorage.getItem(TAB_KEY)
+    if (storedTab === 'desk' || storedTab === 'thermometer') activeTab = storedTab
+  } catch {
+    /* storage may be unavailable */
+  }
+  let thermoGroup = 0
+  try {
+    const storedGroup = Number(localStorage.getItem(THERMO_GROUP_KEY))
+    if (Number.isInteger(storedGroup) && storedGroup >= 0) thermoGroup = storedGroup
+  } catch {
+    /* storage may be unavailable */
+  }
+
   const content = document.getElementById('content')
   const updatedLabel = document.getElementById('updated')
   const refreshButton = document.getElementById('refresh')
+  const tabs = [...document.querySelectorAll('#tabs .tab')]
 
   const escapeHtml = (value) =>
     String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, (character) => {
@@ -211,7 +229,8 @@
       state.quotesError = error && error.message ? error.message : '行情加载失败'
     } finally {
       state.loadingQuotes = false
-      render()
+      if (activeTab === 'desk') render()
+      else header()
     }
   }
 
@@ -220,7 +239,37 @@
     await loadQuotes()
   }
 
+  function updateTabButtons() {
+    for (const tab of tabs) {
+      const selected = tab.dataset.tab === activeTab
+      tab.classList.toggle('is-active', selected)
+      tab.setAttribute('aria-selected', selected ? 'true' : 'false')
+    }
+  }
+
+  function setActiveTab(tab) {
+    activeTab = tab === 'thermometer' ? 'thermometer' : 'desk'
+    try {
+      localStorage.setItem(TAB_KEY, activeTab)
+    } catch {
+      /* storage may be unavailable */
+    }
+    updateTabButtons()
+    render()
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+
   function header() {
+    if (activeTab === 'thermometer') {
+      const thermo = state.dashboard && state.dashboard.thermometer
+      updatedLabel.textContent =
+        thermo && thermo.asOf
+          ? `估值数据 ${thermo.asOf}`
+          : state.dashboard
+            ? '温度计数据暂无'
+            : '正在载入…'
+      return
+    }
     const parts = []
     if (state.lastQuotesAt) parts.push(`更新于 ${formatClock(state.lastQuotesAt)}`)
     const today =
@@ -534,6 +583,148 @@
     </section>`
   }
 
+  function thermoZone(percentile) {
+    const value = num(percentile)
+    if (value === null) return { key: 'none', label: '暂无数据' }
+    if (value < 30) return { key: 'low', label: '机会区' }
+    if (value <= 70) return { key: 'mid', label: '估值适中' }
+    return { key: 'high', label: '偏高区' }
+  }
+
+  function gaugeSvg(percentile) {
+    const value = Math.max(0, Math.min(100, num(percentile) ?? 0))
+    const zone = thermoZone(value)
+    const cx = 110
+    const cy = 112
+    const r = 84
+    const degree = Math.PI / 180
+    const point = (radius, angle) => ({
+      x: cx + radius * Math.cos(angle * degree),
+      y: cy - radius * Math.sin(angle * degree),
+    })
+    const arc = (start, end) => {
+      const from = point(r, start)
+      const to = point(r, end)
+      return `M ${from.x.toFixed(2)} ${from.y.toFixed(2)} A ${r} ${r} 0 0 1 ${to.x.toFixed(2)} ${to.y.toFixed(2)}`
+    }
+    const angle = 180 - value * 1.8
+    const lineStart = point(48, angle)
+    const lineEnd = point(72, angle)
+    const tip = point(82, angle)
+    const base = point(72, angle)
+    const out = { x: Math.cos(angle * degree), y: -Math.sin(angle * degree) }
+    const perpendicular = { x: -out.y * 5, y: out.x * 5 }
+    const left = { x: base.x + perpendicular.x, y: base.y + perpendicular.y }
+    const right = { x: base.x - perpendicular.x, y: base.y - perpendicular.y }
+    return `<svg class="thermo-gauge" viewBox="0 0 220 140" role="img" aria-label="估值分位 ${value.toFixed(2)}%">
+      <path d="${arc(178, 128)}" class="gauge-seg gauge-seg-low" />
+      <path d="${arc(122, 58)}" class="gauge-seg gauge-seg-mid" />
+      <path d="${arc(52, 2)}" class="gauge-seg gauge-seg-high" />
+      <line x1="${lineStart.x.toFixed(2)}" y1="${lineStart.y.toFixed(2)}" x2="${lineEnd.x.toFixed(2)}" y2="${lineEnd.y.toFixed(2)}" class="gauge-needle" />
+      <polygon points="${tip.x.toFixed(2)},${tip.y.toFixed(2)} ${left.x.toFixed(2)},${left.y.toFixed(2)} ${right.x.toFixed(2)},${right.y.toFixed(2)}" class="gauge-needle" />
+      <text x="110" y="93" text-anchor="middle" class="gauge-value">${value.toFixed(2)}%</text>
+      <text x="110" y="126" text-anchor="middle" class="gauge-status gauge-text-${zone.key}">${zone.label}</text>
+    </svg>`
+  }
+
+  function thermoCard(item) {
+    const name = escapeHtml(item.name || item.code || '')
+    const metric = item.metric === 'pb' ? 'PB' : 'PE'
+    const missing = item.missing === true || num(item.percentile) === null
+    const zone = missing ? { key: 'none', label: '暂无数据' } : thermoZone(item.percentile)
+    const peText = num(item.pe) !== null && num(item.pe) > 0 ? formatNumber(item.pe, 2) : '—'
+    const pbText = num(item.pb) !== null && num(item.pb) > 0 ? formatNumber(item.pb, 2) : '—'
+    const yieldText =
+      num(item.dividendYieldPct) !== null ? `${formatNumber(item.dividendYieldPct, 2)}%` : '—'
+    const mainParts =
+      item.metric === 'pb' ? [`PB ${pbText}`, `PE ${peText}`] : [`PE ${peText}`, `PB ${pbText}`]
+    const footer = missing
+      ? `<div class="thermo-card-foot"><span>—</span></div>`
+      : `<div class="thermo-card-foot"><span>${escapeHtml(mainParts.join(' | '))}</span><span class="thermo-foot-yield">股息 ${escapeHtml(yieldText)}</span></div>`
+    return `<article class="thermo-card">
+      <div class="thermo-card-head">
+        <span class="thermo-name">${name}</span>
+        <span class="thermo-metric thermo-metric-${item.metric}">${metric}</span>
+      </div>
+      ${missing ? '<div class="thermo-missing">暂无数据</div>' : gaugeSvg(item.percentile)}
+      ${footer}
+    </article>`
+  }
+
+  function thermometerSection() {
+    const thermo = state.dashboard && state.dashboard.thermometer
+    if (!thermo || !Array.isArray(thermo.groups) || thermo.groups.length === 0) {
+      return `<section class="card thermo-intro">
+        <div class="thermo-kicker">每周估值温度计</div>
+        <h2>估值温度计</h2>
+        <p class="desc">估值温度计数据暂时不可用，稍后刷新。</p>
+      </section>`
+    }
+    const groups = thermo.groups
+    if (!Number.isInteger(thermoGroup) || thermoGroup < 0 || thermoGroup >= groups.length) {
+      thermoGroup = 0
+    }
+    const allItems = []
+    for (let groupIndex = 0; groupIndex < groups.length; groupIndex += 1) {
+      for (const item of groups[groupIndex].items || []) {
+        allItems.push({ ...item, groupIndex })
+      }
+    }
+    const validItems = allItems.filter((item) => item.missing !== true && num(item.percentile) !== null)
+    const zoneCounts = { low: 0, mid: 0, high: 0 }
+    for (const item of validItems) {
+      const zone = thermoZone(item.percentile)
+      if (zoneCounts[zone.key] !== undefined) zoneCounts[zone.key] += 1
+    }
+    const lowItems = validItems
+      .filter((item) => thermoZone(item.percentile).key === 'low')
+      .sort((a, b) => num(a.percentile) - num(b.percentile))
+    const activeGroup = groups[thermoGroup]
+    const groupCounts = { low: 0, mid: 0, high: 0 }
+    for (const item of activeGroup.items || []) {
+      if (item.missing === true || num(item.percentile) === null) continue
+      const zone = thermoZone(item.percentile)
+      if (groupCounts[zone.key] !== undefined) groupCounts[zone.key] += 1
+    }
+    const groupTabs = groups
+      .map(
+        (group, index) =>
+          `<button type="button" class="thermo-group-tab${index === thermoGroup ? ' is-active' : ''}" data-thermo-group="${index}" aria-selected="${index === thermoGroup ? 'true' : 'false'}">${escapeHtml(group.short || group.title || '')}</button>`,
+      )
+      .join('')
+    const lowChips = lowItems
+      .map(
+        (item) =>
+          `<span class="thermo-low-chip">${escapeHtml(item.name)} <b>${formatNumber(item.percentile, 2)}%</b></span>`,
+      )
+      .join('')
+    const cards = (activeGroup.items || []).map((item) => thermoCard(item)).join('')
+    return `<div class="thermo-page">
+      <section class="card thermo-intro">
+        <div class="thermo-kicker">每周估值温度计</div>
+        <h2>估值温度计</h2>
+        <p class="desc">${validItems.length} 个指数 · PE/PB 历史分位 · 来源：${escapeHtml(thermo.source || '蛋卷基金（雪球）')} · 数据截至 ${escapeHtml(thermo.asOf || '—')} 收盘</p>
+        <div class="thermo-summary">
+          <span class="thermo-zone thermo-zone-low">机会区 ${zoneCounts.low}</span>
+          <span class="thermo-zone thermo-zone-mid">估值适中 ${zoneCounts.mid}</span>
+          <span class="thermo-zone thermo-zone-high">偏高区 ${zoneCounts.high}</span>
+        </div>
+        ${lowItems.length > 0 ? `<div class="thermo-low-list"><span class="thermo-low-label">机会区</span>${lowChips}</div>` : ''}
+        <p class="desc">分界线：&lt;30% 机会区 · 30–70% 估值适中 · &gt;70% 偏高区。</p>
+      </section>
+      <nav class="thermo-group-nav" aria-label="指数分组">${groupTabs}</nav>
+      <section class="card thermo-group-card">
+        <div class="thermo-group-head">
+          <h3>${escapeHtml(activeGroup.title || activeGroup.short || '')}</h3>
+          <span class="thermo-group-index">${thermoGroup + 1} / ${groups.length}</span>
+        </div>
+        <p class="desc">数据截至 ${escapeHtml(activeGroup.date || thermo.asOf || '—')} · 本页：机会区 ${groupCounts.low} · 估值适中 ${groupCounts.mid} · 偏高区 ${groupCounts.high}</p>
+        <div class="thermo-grid">${cards}</div>
+      </section>
+      <p class="thermo-source">数据来源：蛋卷基金（雪球）指数估值 · 仅作数据整理，不构成投资建议。</p>
+    </div>`
+  }
+
   function banner(text) {
     return `<div class="banner">${escapeHtml(text)}</div>`
   }
@@ -543,6 +734,12 @@
     const dashboard = state.dashboard
     if (!dashboard || !dashboard.monitor) {
       content.innerHTML = `<div class="loading">${state.dashboardError ? '暂时无法读取投研数据，请稍后刷新。' : '正在载入…'}</div>`
+      return
+    }
+    if (activeTab === 'thermometer') {
+      content.innerHTML =
+        (state.dashboardError ? banner('投研数据刷新失败，当前显示的是上一次缓存。') : '') +
+        thermometerSection()
       return
     }
     const monitor = dashboard.monitor
@@ -650,6 +847,25 @@
     }
   })
 
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => setActiveTab(tab.dataset.tab))
+  }
+
+  content.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null
+    const button = target ? target.closest('[data-thermo-group]') : null
+    if (!button) return
+    const nextGroup = Number(button.dataset.thermoGroup)
+    if (!Number.isInteger(nextGroup)) return
+    thermoGroup = nextGroup
+    try {
+      localStorage.setItem(THERMO_GROUP_KEY, String(nextGroup))
+    } catch {
+      /* storage may be unavailable */
+    }
+    render()
+  })
+
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshAll()
   })
@@ -665,6 +881,7 @@
   }, DASHBOARD_INTERVAL_MS)
 
   restoreCache()
+  updateTabButtons()
   render()
   refreshAll()
 })()
