@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "asOf": "2026-12-21T16:47:34.278Z",
+  "asOf": "2026-12-21T16:48:52.851Z",
   "today": "2026-12-22",
   "dataDate": "2026-12-21",
   "warnings": [],
@@ -1393,7 +1393,7 @@
     "holdings": []
   },
   "thermometer": {
-    "updatedAt": "2026-12-21T16:47:46.082Z",
+    "updatedAt": "2026-12-21T16:49:33.351Z",
     "asOf": "2026-12-21",
     "referenceDate": "2026-12-22",
     "source": "蛋卷基金（雪球）/ 中证指数",
@@ -1891,15 +1891,7 @@
             "code": "H30590",
             "name": "机器人",
             "metric": "pe",
-            "date": "2026-12-21",
-            "pe": 43.08,
-            "pb": null,
-            "pePct": 73.41,
-            "pbPct": null,
-            "percentile": 73.41,
-            "dividendYieldPct": null,
-            "roePct": null,
-            "missing": false,
+            "missing": true,
             "source": "csindex",
             "windowYears": 5
           },
@@ -1924,7 +1916,7 @@
     ]
   },
   "dividend": {
-    "updatedAt": "2026-12-21T16:47:46.454Z",
+    "updatedAt": "2026-12-21T16:49:36.800Z",
     "asOf": "2026-12-21",
     "source": "东方财富",
     "tenYearYield": {
