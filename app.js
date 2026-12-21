@@ -273,9 +273,16 @@
     extendedMa20: '偏离MA20较远',
   }
 
-  function lowerThanDaysPct(value) {
-    if (num(value) === null) return null
-    return Math.max(0, Math.min(99, Math.round(100 - num(value))))
+  function valuationPositionText(kind, value) {
+    const number = num(value)
+    if (number === null) return null
+    if (number <= 50) {
+      const lower = Math.max(0, Math.min(99, Math.round(100 - number)))
+      return `${kind} 低于过去5年 ${lower}% 的交易日`
+    }
+    const higher = Math.min(99.9, Math.round(number * 10) / 10)
+    const pctText = Number.isInteger(higher) ? String(higher) : higher.toFixed(1)
+    return `${kind} 高于过去5年 ${pctText}% 的交易日`
   }
 
   function formatGrowth(value) {
@@ -358,14 +365,10 @@
     if (mode === 'focus') {
       const valuation = entry.valuation5y
       const valParts = []
-      const peLower = valuation ? lowerThanDaysPct(valuation.pePct5y) : null
-      const pbLower = valuation ? lowerThanDaysPct(valuation.pbPct5y) : null
-      if (peLower !== null) {
-        valParts.push(`PE 低于过去5年 ${peLower}% 的交易日`)
-      }
-      if (pbLower !== null) {
-        valParts.push(`PB 低于过去5年 ${pbLower}% 的交易日`)
-      }
+      const peText = valuationPositionText('PE', valuation ? valuation.pePct5y : null)
+      const pbText = valuationPositionText('PB', valuation ? valuation.pbPct5y : null)
+      if (peText) valParts.push(peText)
+      if (pbText) valParts.push(pbText)
       const positionParts = []
       if (num(entry.fromHigh250Pct) !== null) {
         positionParts.push(`距一年高点 ${formatPercent(entry.fromHigh250Pct, 1)}`)
@@ -380,22 +383,35 @@
       const triggerText = focusTriggerText(entry.trigger, context)
       if (triggerText.maLine) extraLines.push(triggerText.maLine)
       if (triggerText.ruleLine) extraLines.push(triggerText.ruleLine)
-      tags.push(triggerText.status)
+      tags.push({
+        label: triggerText.status,
+        className: `signal${entry.trigger && entry.trigger.status === 'triggered' ? ' ok' : ''}`,
+      })
       if (Array.isArray(entry.hints)) {
         for (const hint of entry.hints) {
-          if (FOCUS_HINTS[hint]) tags.push(FOCUS_HINTS[hint])
+          if (!FOCUS_HINTS[hint]) continue
+          const className =
+            hint === 'valuationLow' ? 'tag good' : hint === 'valuationHigh' ? 'tag bad' : 'tag'
+          tags.push({ label: FOCUS_HINTS[hint], className })
         }
       }
-      if (entry.industry) tags.push(`行业 ${entry.industry}`)
+      if (entry.industry) tags.push({ label: `行业 ${entry.industry}`, className: 'tag' })
       const pePbParts = []
       if (num(entry.pe) !== null) pePbParts.push(`PE ${formatNumber(entry.pe, 1)}`)
       if (num(entry.pb) !== null) pePbParts.push(`PB ${formatNumber(entry.pb, 2)}`)
-      if (pePbParts.length > 0) tags.push(pePbParts.join(', '))
-      if (num(entry.roe) !== null) tags.push(`ROE ${formatNumber(entry.roe, 1)}%`)
-      if (num(entry.revenueGrowth) !== null) tags.push(`营收 ${formatGrowth(entry.revenueGrowth)}`)
-      if (num(entry.profitGrowth) !== null) tags.push(`净利 ${formatGrowth(entry.profitGrowth)}`)
+      if (pePbParts.length > 0) tags.push({ label: pePbParts.join(', '), className: 'tag' })
+      if (num(entry.roe) !== null) tags.push({ label: `ROE ${formatNumber(entry.roe, 1)}%`, className: 'tag' })
+      if (num(entry.revenueGrowth) !== null) {
+        tags.push({ label: `营收 ${formatGrowth(entry.revenueGrowth)}`, className: 'tag' })
+      }
+      if (num(entry.profitGrowth) !== null) {
+        tags.push({ label: `净利 ${formatGrowth(entry.profitGrowth)}`, className: 'tag' })
+      }
       if (entry.trigger && num(entry.trigger.volumeMultiple) !== null) {
-        tags.push(`成交量 ${formatNumber(entry.trigger.volumeMultiple, 2)}×20日均量`)
+        tags.push({
+          label: `成交量 ${formatNumber(entry.trigger.volumeMultiple, 2)}×20日均量`,
+          className: 'tag',
+        })
       }
     }
     const newTag = mode === 'focus' && entry.isNew ? '<span class="tag new">新进</span>' : ''
@@ -405,13 +421,7 @@
     const tagsHtml =
       tags.length > 0
         ? `<div class="row-tags">${tags
-            .map((tag, tagIndex) => {
-              const className =
-                tagIndex === 0
-                  ? `signal${entry.trigger && entry.trigger.status === 'triggered' ? ' ok' : ''}`
-                  : 'tag'
-              return `<span class="${className}">${escapeHtml(tag)}</span>`
-            })
+            .map((tag) => `<span class="${tag.className}">${escapeHtml(tag.label)}</span>`)
             .join('')}</div>`
         : ''
     return `<div class="row">

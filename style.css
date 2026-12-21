@@ -353,6 +353,18 @@ body {
   margin-left: 5px;
 }
 
+.tag.good {
+  color: var(--down);
+  border-color: var(--down);
+  background: transparent;
+}
+
+.tag.bad {
+  color: var(--up);
+  border-color: var(--up);
+  background: transparent;
+}
+
 .signal {
   display: inline-block;
   font-size: 11px;
