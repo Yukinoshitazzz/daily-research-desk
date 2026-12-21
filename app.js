@@ -4,7 +4,7 @@
   const CACHE_KEY = 'daily-desk-dashboard-v1'
   const DISCOVERY_CACHE_KEY = 'daily-desk-discoveries-v1'
   const TAB_KEY = 'daily-desk-tab-v1'
-  const THERMO_GROUP_KEY = 'daily-desk-thermo-group-v1'
+  const THERMO_GROUP_KEY = 'daily-desk-thermo-group-v2'
   const QUOTE_INTERVAL_MS = 30 * 1000
   const DASHBOARD_INTERVAL_MS = 5 * 60 * 1000
 
@@ -671,6 +671,47 @@
     </article>`
   }
 
+  function thermoOverviewCard(item) {
+    const name = escapeHtml(item.name || item.code || '')
+    const metric = item.metric === 'pb' ? 'PB' : 'PE'
+    const missing = item.missing === true || num(item.percentile) === null
+    const zone = missing ? { key: 'none', label: '暂无数据' } : thermoZone(item.percentile)
+    const score = missing ? '—' : `${formatNumber(item.percentile, 1)}%`
+    const source = item.source === 'csindex' ? '中证' : item.source === 'danjuan' ? '蛋卷' : '东财'
+    const proxy = item.proxy ? ' *' : ''
+    return `<article class="thermo-ov-card thermo-ov-${zone.key}" title="${escapeHtml(`${source} · ${metric}`)}">
+      <div class="thermo-ov-head">
+        <span class="thermo-ov-name">${name}${proxy}</span>
+        <span class="thermo-ov-metric">${metric}</span>
+      </div>
+      <div class="thermo-ov-score">${score}</div>
+      <div class="thermo-ov-zone">${zone.label}</div>
+    </article>`
+  }
+
+  function thermoOverviewSections(group) {
+    const sections =
+      Array.isArray(group.sections) && group.sections.length > 0
+        ? group.sections
+        : [{ title: '', items: Array.isArray(group.items) ? group.items : [] }]
+    return sections
+      .map((section) => {
+        const items = [...(section.items || [])].sort((left, right) => {
+          const leftValue = left.missing === true || num(left.percentile) === null ? Infinity : num(left.percentile)
+          const rightValue = right.missing === true || num(right.percentile) === null ? Infinity : num(right.percentile)
+          return leftValue - rightValue
+        })
+        return `<div class="thermo-ov-section">
+          <div class="thermo-ov-section-head">
+            <h4>${escapeHtml(section.title || '')}</h4>
+            <span>${items.length} 个</span>
+          </div>
+          <div class="thermo-ov-grid">${items.map((item) => thermoOverviewCard(item)).join('')}</div>
+        </div>`
+      })
+      .join('')
+  }
+
   function thermometerSection() {
     const thermo = state.dashboard && state.dashboard.thermometer
     if (!thermo || !Array.isArray(thermo.groups) || thermo.groups.length === 0) {
@@ -691,14 +732,17 @@
       }
     }
     const validItems = allItems.filter((item) => item.missing !== true && num(item.percentile) !== null)
+    const summaryItems = validItems.filter((item) => groups[item.groupIndex].overview !== true)
     const zoneCounts = { low: 0, mid: 0, high: 0 }
-    for (const item of validItems) {
+    for (const item of summaryItems) {
       const zone = thermoZone(item.percentile)
       if (zoneCounts[zone.key] !== undefined) zoneCounts[zone.key] += 1
     }
-    const lowItems = validItems
+    const lowItems = summaryItems
       .filter((item) => thermoZone(item.percentile).key === 'low')
       .sort((a, b) => num(a.percentile) - num(b.percentile))
+    const overviewItemCount = validItems.filter((item) => groups[item.groupIndex].overview === true).length
+    const detailItemCount = summaryItems.length
     const activeGroup = groups[thermoGroup]
     const groupCounts = { low: 0, mid: 0, high: 0 }
     for (const item of activeGroup.items || []) {
@@ -713,23 +757,30 @@
       )
       .join('')
     const lowChips = lowItems
+      .slice(0, 12)
       .map(
         (item) =>
           `<span class="thermo-low-chip">${escapeHtml(item.name)} <b>${formatNumber(item.percentile, 2)}%</b></span>`,
       )
       .join('')
+    const lowMore =
+      lowItems.length > 12 ? `<span class="thermo-low-chip">… 共 ${lowItems.length} 个</span>` : ''
     const cards = (activeGroup.items || []).map((item) => thermoCard(item)).join('')
+    const groupContent =
+      activeGroup.overview === true
+        ? thermoOverviewSections(activeGroup)
+        : `<div class="thermo-grid">${cards}</div>`
     return `<div class="thermo-page">
       <section class="card thermo-intro">
         <div class="thermo-kicker">每周估值温度计</div>
         <h2>估值温度计</h2>
-        <p class="desc">${validItems.length} 个指数 · PE/PB 历史分位（科技主题为 PE 近5年） · 来源：${escapeHtml(thermo.source || '蛋卷基金（雪球）/ 中证指数')} · 数据截至 ${escapeHtml(thermo.asOf || '—')} 收盘</p>
+        <p class="desc">${detailItemCount} 个重点指数 + 全览 ${overviewItemCount} 个板块 · PE/PB 估值分位 · 来源：${escapeHtml(thermo.source || '蛋卷基金（雪球）/ 中证指数 / 东方财富')} · 数据截至 ${escapeHtml(thermo.asOf || '—')} 收盘</p>
         <div class="thermo-summary">
           <span class="thermo-zone thermo-zone-low">机会区 ${zoneCounts.low}</span>
           <span class="thermo-zone thermo-zone-mid">估值适中 ${zoneCounts.mid}</span>
           <span class="thermo-zone thermo-zone-high">偏高区 ${zoneCounts.high}</span>
         </div>
-        ${lowItems.length > 0 ? `<div class="thermo-low-list"><span class="thermo-low-label">机会区</span>${lowChips}</div>` : ''}
+        ${lowItems.length > 0 ? `<div class="thermo-low-list"><span class="thermo-low-label">重点指数机会区</span>${lowChips}${lowMore}</div>` : ''}
         <p class="desc">分界线：&lt;30% 机会区 · 30–70% 估值适中 · &gt;70% 偏高区。</p>
       </section>
       <nav class="thermo-group-nav" aria-label="指数分组">${groupTabs}</nav>
@@ -740,9 +791,9 @@
         </div>
         <p class="desc">数据截至 ${escapeHtml(activeGroup.date || thermo.asOf || '—')} · 本页：机会区 ${groupCounts.low} · 估值适中 ${groupCounts.mid} · 偏高区 ${groupCounts.high}</p>
         ${activeGroup.note ? `<p class="desc thermo-group-note">${escapeHtml(activeGroup.note)}</p>` : ''}
-        <div class="thermo-grid">${cards}</div>
+        ${groupContent}
       </section>
-      <p class="thermo-source">数据来源：蛋卷基金（雪球）/ 中证指数 · 仅作数据整理，不构成投资建议。</p>
+      <p class="thermo-source">数据来源：蛋卷基金（雪球）/ 中证指数 / 东方财富 · 仅作数据整理，不构成投资建议。</p>
     </div>`
   }
 

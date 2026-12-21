@@ -334,16 +334,22 @@ async function main() {
   }
 
   const dashboard = buildDashboard(state, today, warnings)
+  let previousDashboard = null
   try {
-    dashboard.thermometer = await fetchThermometer({ referenceDate: today })
+    previousDashboard = JSON.parse((await readFile(DASHBOARD_PATH, 'utf8')).replace(/^\uFEFF/, ''))
+  } catch {
+    /* no previous dashboard yet */
+  }
+  try {
+    dashboard.thermometer = await fetchThermometer({
+      referenceDate: today,
+      previousThermometer: previousDashboard && previousDashboard.thermometer,
+    })
   } catch (error) {
     warnings.push('thermometer-update-failed')
     console.error(`估值温度计更新失败：${error && error.message ? error.message : error}`)
-    try {
-      const previous = JSON.parse((await readFile(DASHBOARD_PATH, 'utf8')).replace(/^\uFEFF/, ''))
-      if (previous && previous.thermometer) dashboard.thermometer = previous.thermometer
-    } catch {
-      /* keep dashboard without thermometer when no previous data is available */
+    if (previousDashboard && previousDashboard.thermometer) {
+      dashboard.thermometer = previousDashboard.thermometer
     }
   }
   try {

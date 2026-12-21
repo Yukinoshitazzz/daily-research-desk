@@ -656,6 +656,113 @@ body {
   margin-top: 12px;
 }
 
+.thermo-ov-section {
+  margin-top: 14px;
+}
+
+.thermo-ov-section:first-of-type {
+  margin-top: 8px;
+}
+
+.thermo-ov-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.thermo-ov-section-head h4 {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.thermo-ov-section-head span {
+  color: var(--faint);
+  font-size: 10.5px;
+}
+
+.thermo-ov-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.thermo-ov-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card-2);
+  padding: 8px 8px 7px;
+}
+
+.thermo-ov-low {
+  border-color: rgba(47, 191, 113, 0.25);
+  background: rgba(47, 191, 113, 0.1);
+}
+
+.thermo-ov-mid {
+  border-color: rgba(232, 180, 90, 0.22);
+  background: rgba(232, 180, 90, 0.1);
+}
+
+.thermo-ov-high {
+  border-color: rgba(231, 76, 60, 0.25);
+  background: rgba(231, 76, 60, 0.1);
+}
+
+.thermo-ov-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.thermo-ov-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.thermo-ov-metric {
+  flex: none;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.thermo-ov-score {
+  margin-top: 3px;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.thermo-ov-zone {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.thermo-ov-low .thermo-ov-score {
+  color: var(--down);
+}
+
+.thermo-ov-mid .thermo-ov-score {
+  color: var(--accent);
+}
+
+.thermo-ov-high .thermo-ov-score {
+  color: var(--up);
+}
+
 .thermo-card {
   display: flex;
   flex-direction: column;
@@ -798,6 +905,10 @@ body {
 @media (max-width: 350px) {
   .thermo-grid {
     grid-template-columns: 1fr;
+  }
+
+  .thermo-ov-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
