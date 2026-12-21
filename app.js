@@ -761,6 +761,9 @@
     if (Array.isArray(dashboard.warnings) && dashboard.warnings.includes('focus-update-failed')) {
       banners.push('优质股票池今日更新失败，名单可能还是之前的。')
     }
+    if (Array.isArray(dashboard.warnings) && dashboard.warnings.includes('close-review-failed')) {
+      banners.push('今日收盘复核未完成，股票池数据可能还是之前的。')
+    }
     const focusPicks = Array.isArray(focus.picks) ? focus.picks : []
     const focusNewCount = focusPicks.filter((entry) => entry && entry.isNew === true).length
     const focusRemoved = Array.isArray(focus.removed) ? focus.removed : []

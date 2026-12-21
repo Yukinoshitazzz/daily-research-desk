@@ -289,39 +289,45 @@ async function main() {
   let state = await readState()
 
   if (!BUILD_ONLY) {
-    if (!state.breakout || state.breakout.tradeDate !== today) {
-      const result = spawnSync(process.execPath, [path.join(DIR, 'monitor.mjs'), '--close'], {
-        cwd: DIR,
-        env: { ...process.env, DESK_NO_NOTIFY: '1' },
-        stdio: 'inherit',
-        timeout: 25 * 60 * 1000,
-      })
+    try {
+      const result = spawnSync(
+        process.execPath,
+        [path.join(DIR, 'monitor.mjs'), '--close', '--latest-close'],
+        {
+          cwd: DIR,
+          env: { ...process.env, DESK_NO_NOTIFY: '1' },
+          stdio: 'inherit',
+          timeout: 25 * 60 * 1000,
+        },
+      )
       if (result.error) throw result.error
       if (result.status !== 0) {
+        warnings.push('close-review-failed')
         console.error(`收盘复核失败（exit ${result.status}）`)
-        process.exit(result.status || 1)
       }
-      state = await readState()
+    } catch (error) {
+      warnings.push('close-review-failed')
+      console.error(`收盘复核失败：${error && error.message ? error.message : error}`)
     }
+    state = await readState()
 
-    if (!state.breakout || state.breakout.tradeDate !== today) {
-      console.log(`今天（${today}）收盘复核尚未完成，可能休市或行情未更新；保持现有页面数据不变。`)
-      process.exit(0)
-    }
-
-    const focusNow = state.focus
-    if (!focusNow || focusNow.tradeDate !== today) {
-      try {
-        const focus = await computeDailyFocus(config)
-        if (!focusNow || focus.tradeDate > focusNow.tradeDate) {
-          state.focus = applyFocusTransition(state.focus, focus)
-          state.focus.closeRefreshedDate = today
-          await writeState(state)
-          console.log(`优质股票池已更新（交易日 ${focus.tradeDate}，${focus.picks.length} 只）`)
+    const breakoutDate =
+      state.breakout && typeof state.breakout.tradeDate === 'string' ? state.breakout.tradeDate : null
+    if (breakoutDate) {
+      const focusNow = state.focus
+      if (!focusNow || focusNow.tradeDate !== breakoutDate) {
+        try {
+          const focus = await computeDailyFocus(config)
+          if (!focusNow || focus.tradeDate > focusNow.tradeDate) {
+            state.focus = applyFocusTransition(state.focus, focus)
+            state.focus.closeRefreshedDate = focus.tradeDate || today
+            await writeState(state)
+            console.log(`优质股票池已更新（交易日 ${focus.tradeDate}，${focus.picks.length} 只）`)
+          }
+        } catch (error) {
+          warnings.push('focus-update-failed')
+          console.error(`优质股票池更新失败：${error && error.message ? error.message : error}`)
         }
-      } catch (error) {
-        warnings.push('focus-update-failed')
-        console.error(`优质股票池更新失败：${error && error.message ? error.message : error}`)
       }
     }
   }

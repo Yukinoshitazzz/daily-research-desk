@@ -2,12 +2,15 @@ name: Daily desk update
 
 on:
   schedule:
-    # 15:13, 15:43 and 16:13 Asia/Shanghai on weekdays (UTC+8). The later runs
-    # are retries in case the market data or the first run was not ready yet.
+    # 15:13, 15:43, 16:13, 17:13 and 18:13 Asia/Shanghai on weekdays (UTC+8).
+    # The later runs are retries in case the market data or the first run was
+    # not ready yet. monitor --latest-close also lets a delayed run catch up on
+    # the latest completed trading day after midnight.
     - cron: '13 7 * * 1-5'
     - cron: '43 7 * * 1-5'
     - cron: '13 8 * * 1-5'
     - cron: '13 9 * * 1-5'
+    - cron: '13 10 * * 1-5'
   workflow_dispatch:
 
 permissions:

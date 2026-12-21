@@ -9,6 +9,7 @@ const LOG_PATH = path.join(SCRIPT_DIR, 'monitor.log')
 const TEST_NOTIFY = process.argv.includes('--test-notify')
 const CLOSE_MODE = process.argv.includes('--close')
 const DRY_RUN = process.argv.includes('--dry-run')
+const CLOSE_LATEST = process.argv.includes('--latest-close')
 const DESK_NO_NOTIFY = process.env.DESK_NO_NOTIFY === '1'
 const FORCE_PREFILTER = process.argv.includes('--prefilter')
 const DATE_ARG_INDEX = process.argv.indexOf('--date')
@@ -2728,7 +2729,7 @@ async function runMonitor(config) {
 async function runCloseReview(config) {
   const dry = MODE === 'close-dry'
   const parts = shanghaiParts()
-  if (!dry) {
+  if (!dry && !CLOSE_LATEST) {
     if (!['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(parts.weekday)) {
       await log('非工作日，跳过收盘选股')
       return
@@ -2745,11 +2746,32 @@ async function runCloseReview(config) {
   }
   const market = await fetchIndexQuote('sh000300')
   if (!market) throw new Error('无法获取沪深300行情')
-  if (!dry && market.quoteDate !== parts.date) {
-    await log('收盘行情尚未更新为今日，稍后由重试任务再次检查')
-    return
+  if (!dry) {
+    if (!market.quoteDate) {
+      await log('无法判断最新交易日，跳过收盘选股')
+      return
+    }
+    if (CLOSE_LATEST) {
+      if (market.quoteDate === parts.date) {
+        const isWeekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(parts.weekday)
+        if (!isWeekday || parts.minutes < 15 * 60) {
+          await log('今日收盘尚未完成，跳过收盘选股（latest-close）')
+          return
+        }
+      } else if (market.quoteDate > parts.date) {
+        await log('收盘行情日期异常，跳过收盘选股')
+        return
+      }
+    } else if (market.quoteDate !== parts.date) {
+      await log('收盘行情尚未更新为今日，稍后由重试任务再次检查')
+      return
+    }
   }
-  const dataDate = dry ? DATE_ARG || market.quoteDate || parts.date : parts.date
+  const dataDate = dry
+    ? DATE_ARG || market.quoteDate || parts.date
+    : CLOSE_LATEST
+      ? market.quoteDate
+      : parts.date
   const state = await readState()
   if (!dry && state.breakout.tradeDate === dataDate) {
     await log(`起爆池 ${dataDate} 已完成收盘复核，跳过`)
