@@ -488,7 +488,10 @@
   }
 
   function discoverySection() {
-    const entries = Array.isArray(state.discoveries.entries) ? state.discoveries.entries : []
+    const allEntries = Array.isArray(state.discoveries.entries) ? state.discoveries.entries : []
+    const entries = allEntries.filter(
+      (entry) => !/^(30|68)\d{4}$/.test(String(entry.code || '').padStart(6, '0')),
+    )
     const rows = entries
       .map((entry) => {
         const tags = Array.isArray(entry.tags) ? entry.tags.filter(Boolean) : []
@@ -515,7 +518,7 @@
         <h2>发现</h2>
         <span class="count">${entries.length} 条</span>
       </div>
-      <p class="desc">每一条都是一只具体的股票或 ETF，写明代码、名称和推荐理由。</p>
+      <p class="desc">每一条都是一只具体的股票或 ETF，写明代码、名称和推荐理由。股票只限沪深主板（不含创业板、科创板），ETF 可以。</p>
       <div class="caption"><span>${escapeHtml(caption)}</span></div>
       ${rows || '<div class="empty">暂时没有发现。</div>'}
     </section>`
