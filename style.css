@@ -800,3 +800,175 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+.div-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.div-intro h2 {
+  margin: 8px 0 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.div-targets,
+.div-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.div-target-chip {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.div-status-chip {
+  flex: none;
+  border: 1px solid;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.div-status-chip.buy {
+  color: var(--down);
+  border-color: rgba(47, 191, 113, 0.45);
+  background: rgba(47, 191, 113, 0.12);
+}
+
+.div-status-chip.near {
+  color: var(--accent);
+  border-color: rgba(232, 180, 90, 0.45);
+  background: rgba(232, 180, 90, 0.12);
+}
+
+.div-status-chip.wait {
+  color: var(--muted);
+  border-color: var(--line);
+  background: transparent;
+}
+
+.div-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.div-row {
+  display: flex;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--card), var(--bg-soft));
+  padding: 12px;
+}
+
+.div-rank {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--card-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.div-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.div-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.div-name-wrap {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.div-name {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.div-code {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.div-tier {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 10.5px;
+}
+
+.div-tier.stable {
+  color: var(--blue);
+  border-color: rgba(90, 169, 255, 0.35);
+  background: rgba(90, 169, 255, 0.08);
+}
+
+.div-tier.risk {
+  color: var(--accent);
+  border-color: rgba(232, 180, 90, 0.35);
+  background: rgba(232, 180, 90, 0.08);
+}
+
+.div-yield-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.div-yield {
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.div-target,
+.div-buyprice {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.div-sub {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.div-quality {
+  margin-top: 2px;
+  color: var(--faint);
+  font-size: 11px;
+  line-height: 1.5;
+}

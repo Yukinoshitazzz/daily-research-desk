@@ -17,6 +17,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applyFocusTransition, computeDailyFocus, readConfig } from './monitor.mjs'
 import { fetchThermometer } from './thermometer.mjs'
+import { fetchDividend } from './dividend.mjs'
 
 const DIR = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(DIR, '..')
@@ -343,6 +344,18 @@ async function main() {
       if (previous && previous.thermometer) dashboard.thermometer = previous.thermometer
     } catch {
       /* keep dashboard without thermometer when no previous data is available */
+    }
+  }
+  try {
+    dashboard.dividend = await fetchDividend({ referenceDate: today })
+  } catch (error) {
+    warnings.push('dividend-update-failed')
+    console.error(`红利数据更新失败：${error && error.message ? error.message : error}`)
+    try {
+      const previous = JSON.parse((await readFile(DASHBOARD_PATH, 'utf8')).replace(/^\uFEFF/, ''))
+      if (previous && previous.dividend) dashboard.dividend = previous.dividend
+    } catch {
+      /* keep dashboard without dividend when no previous data is available */
     }
   }
   await writeFile(DASHBOARD_PATH, JSON.stringify(dashboard, null, 2) + '\n', 'utf8')

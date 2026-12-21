@@ -38,7 +38,9 @@
   let activeTab = 'desk'
   try {
     const storedTab = localStorage.getItem(TAB_KEY)
-    if (storedTab === 'desk' || storedTab === 'thermometer') activeTab = storedTab
+    if (storedTab === 'desk' || storedTab === 'thermometer' || storedTab === 'dividend') {
+      activeTab = storedTab
+    }
   } catch {
     /* storage may be unavailable */
   }
@@ -248,7 +250,7 @@
   }
 
   function setActiveTab(tab) {
-    activeTab = tab === 'thermometer' ? 'thermometer' : 'desk'
+    activeTab = tab === 'thermometer' || tab === 'dividend' ? tab : 'desk'
     try {
       localStorage.setItem(TAB_KEY, activeTab)
     } catch {
@@ -267,6 +269,16 @@
           ? `估值数据 ${thermo.asOf}`
           : state.dashboard
             ? '温度计数据暂无'
+            : '正在载入…'
+      return
+    }
+    if (activeTab === 'dividend') {
+      const dividend = state.dashboard && state.dashboard.dividend
+      updatedLabel.textContent =
+        dividend && dividend.asOf
+          ? `红利数据 ${dividend.asOf}`
+          : state.dashboard
+            ? '红利数据暂无'
             : '正在载入…'
       return
     }
@@ -734,6 +746,88 @@
     </div>`
   }
 
+  function dividendStatusLabel(status) {
+    if (status === 'buy') return '可买入'
+    if (status === 'near') return '接近'
+    return '等待'
+  }
+
+  function dividendSection() {
+    const data = state.dashboard && state.dashboard.dividend
+    if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+      return `<section class="card div-intro">
+        <div class="thermo-kicker">红利研究</div>
+        <h2>红利观察池</h2>
+        <p class="desc">红利数据暂时不可用，稍后刷新。</p>
+      </section>`
+    }
+    const items = data.items
+    const counts = { buy: 0, near: 0, wait: 0 }
+    for (const item of items) {
+      if (counts[item.status] !== undefined) counts[item.status] += 1
+    }
+    const tenYear = data.tenYearYield && num(data.tenYearYield.value) !== null
+      ? formatNumber(data.tenYearYield.value, 2) + '%'
+      : '—'
+    const targetStable = data.targets && num(data.targets.stable) !== null
+      ? formatNumber(data.targets.stable, 1) + '%'
+      : '—'
+    const targetRisk = data.targets && num(data.targets.risk) !== null
+      ? formatNumber(data.targets.risk, 1) + '%'
+      : '—'
+    const rows = items
+      .map((item) => {
+        const spread = num(item.yieldSpread)
+        const spreadText =
+          spread === null ? '—' : `${spread > 0 ? '+' : ''}${formatNumber(spread, 2)}pct`
+        const tierLabel = item.riskLabel || (item.riskTier === 'stable' ? '稳健红利' : '周期·成长')
+        const statusLabel = dividendStatusLabel(item.status)
+        const tierClass = item.riskTier === 'stable' ? 'stable' : 'risk'
+        return `<article class="div-row">
+          <div class="div-rank">${escapeHtml(item.rank)}</div>
+          <div class="div-main">
+            <div class="div-head">
+              <div class="div-name-wrap">
+                <span class="div-name">${escapeHtml(item.name)}</span>
+                <span class="div-code">${escapeHtml(item.code)}</span>
+                <span class="div-tier ${tierClass}">${escapeHtml(tierLabel)}</span>
+              </div>
+              <span class="div-status-chip ${escapeHtml(item.status)}">${statusLabel}</span>
+            </div>
+            <div class="div-yield-line">
+              <span class="div-yield">${formatNumber(item.currentYield, 2)}%</span>
+              <span class="div-target">买入点 ${formatNumber(item.targetYield, 1)}%</span>
+              <span class="div-buyprice">买入价上限 ${formatNumber(item.buyPrice, 2)}</span>
+            </div>
+            <div class="div-sub">现价 ${formatNumber(item.price, 2)} · ${escapeHtml(item.industry)} · 市值 ${formatNumber(item.marketCapYi, 0)}亿 · 比10年国债 ${spreadText}</div>
+            <div class="div-quality">ROE ${formatNumber(item.roe, 1)}% · 分红率 ${formatNumber(item.payout, 1)}% · PE ${formatNumber(item.pe, 1)} · PB ${formatNumber(item.pb, 2)}</div>
+          </div>
+        </article>`
+      })
+      .join('')
+    return `<div class="div-page">
+      <section class="card div-intro">
+        <div class="thermo-kicker">红利研究</div>
+        <h2>红利观察池</h2>
+        <p class="desc">按当前股息率从高到低排名；买入目标 = 10年国债 + 风险补偿。数据来自东方财富，截至 ${escapeHtml(data.asOf || '—')}。</p>
+        <div class="div-targets">
+          <span class="div-target-chip">10年国债 ${tenYear}</span>
+          <span class="div-target-chip">稳健红利 ≥ ${targetStable}</span>
+          <span class="div-target-chip">周期·成长 ≥ ${targetRisk}</span>
+        </div>
+        <div class="div-summary">
+          <span class="div-status-chip buy">可买入 ${counts.buy}</span>
+          <span class="div-status-chip near">接近 ${counts.near}</span>
+          <span class="div-status-chip wait">等待 ${counts.wait}</span>
+        </div>
+        <p class="desc">${formatNumber(data.candidateCount, 0)} 只通过质量过滤，展示股息率前 ${items.length} 只。筛选：沪深主板、非ST、市值≥300亿、ROE≥6%、PE≤25、PB≤5、分红率30–90%、营收增速≥-20%、净利增速≥-30%。</p>
+        <p class="desc">买点只看股息率，不看 PE/PB 历史分位；PE/PB 只用于筛选公司。买入价上限按当前分红不变估算。</p>
+      </section>
+      <div class="div-list">${rows}</div>
+      <p class="thermo-source">数据来源：东方财富；10年国债收益率来自东方财富。仅作数据整理，不构成投资建议。</p>
+    </div>`
+  }
+
   function banner(text) {
     return `<div class="banner">${escapeHtml(text)}</div>`
   }
@@ -749,6 +843,12 @@
       content.innerHTML =
         (state.dashboardError ? banner('投研数据刷新失败，当前显示的是上一次缓存。') : '') +
         thermometerSection()
+      return
+    }
+    if (activeTab === 'dividend') {
+      content.innerHTML =
+        (state.dashboardError ? banner('投研数据刷新失败，当前显示的是上一次缓存。') : '') +
+        dividendSection()
       return
     }
     const monitor = dashboard.monitor
@@ -772,6 +872,9 @@
     }
     if (Array.isArray(dashboard.warnings) && dashboard.warnings.includes('close-review-failed')) {
       banners.push('今日收盘复核未完成，股票池数据可能还是之前的。')
+    }
+    if (Array.isArray(dashboard.warnings) && dashboard.warnings.includes('dividend-update-failed')) {
+      banners.push('红利数据今日更新失败，当前显示的是上一次数据。')
     }
     const focusPicks = Array.isArray(focus.picks) ? focus.picks : []
     const focusNewCount = focusPicks.filter((entry) => entry && entry.isNew === true).length
