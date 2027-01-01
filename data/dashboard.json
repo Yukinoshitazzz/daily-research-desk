@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "asOf": "2027-01-01T15:49:45.047Z",
-  "today": "2027-01-01",
+  "asOf": "2027-01-01T16:05:28.715Z",
+  "today": "2027-01-02",
   "dataDate": "2026-12-31",
   "warnings": [],
   "monitor": {
@@ -1394,9 +1394,9 @@
     "holdings": []
   },
   "thermometer": {
-    "updatedAt": "2027-01-01T15:50:00.750Z",
+    "updatedAt": "2027-01-01T16:05:56.502Z",
     "asOf": "2026-12-31",
-    "referenceDate": "2027-01-01",
+    "referenceDate": "2027-01-02",
     "source": "蛋卷基金（雪球）/ 中证指数 / 东方财富",
     "sourceUrl": "https://danjuanfunds.com/djapi/index_eva/dj",
     "rule": "PE/PB/估值分位：<30% 机会区，30–70% 估值适中，>70% 偏高区；全览按东财行业估值、中证主题和蛋卷指数综合",
@@ -4282,7 +4282,7 @@
     ]
   },
   "dividend": {
-    "updatedAt": "2027-01-01T15:50:04.303Z",
+    "updatedAt": "2027-01-01T16:06:01.851Z",
     "asOf": "2026-12-31",
     "source": "东方财富",
     "tenYearYield": {
